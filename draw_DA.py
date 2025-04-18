@@ -1,0 +1,161 @@
+"""
+python3 draw_DA.py config11_chains 0.41 0.80
+"""
+
+import pandas as pd
+import numpy as np
+from scipy import stats
+import matplotlib.pyplot as plt
+from astropy.cosmology import FlatLambdaCDM
+import sys
+
+WRITE_FILES = False  # save matrices and all other files to text files
+
+def col_extract(fname):
+    """
+    Extracts column names from a file's comment header, and return as list
+    """
+    f = open(fname)
+    line = f.readline()
+    f.close()
+    line = line.split()[1:]
+    return line
+
+def mu2DL(mu, in_Mpc=True):
+    if in_Mpc: return 10**((mu - 25.)/5.)
+    return 10**((mu + 5.)/5.)
+
+def dM2dA(dM, z): return dM/(1+z)
+
+def quadratic(z, a, b, zref):
+    return a*(z-zref)**2 + b*(z-zref)
+
+bao_data_path = '/Users/physicistsouravdas/Public/Dev/Grad_school_project2/eth/cobaya_packages/data/bao_data/desi_2024_gaussian_bao_ALL_GCcomb_mean.txt'
+bao_cov_path = '/Users/physicistsouravdas/Public/Dev/Grad_school_project2/eth/cobaya_packages/data/bao_data/desi_2024_gaussian_bao_ALL_GCcomb_cov.txt'
+
+dM_cov = np.loadtxt(bao_cov_path)
+
+dM_data_df = pd.read_csv(bao_data_path, sep=' ', header=None, comment='#', usecols=([0, 1, 2]), names=(['z_red', 'dist', 'disttype']))
+
+idx = (dM_data_df.disttype.values == 'DM_over_rs') & (dM_data_df.z_red.values < 1.299)
+dM_data_df = dM_data_df[idx].reset_index(drop=True)
+print(dM_data_df)
+
+dM_cov = dM_cov[idx][:, idx]
+dM_err = np.sqrt(np.diag(dM_cov))
+dM_mean = dM_data_df['dist'].to_numpy()
+zbao = dM_data_df['z_red'].to_numpy()
+
+# change dM to dA: dM = (1+z)*dA
+# dA_ratio = dA_ratio * (1+z1)/(1+z2)
+# dA_ratio_err = np.sqrt((DM2_err/DM2)**2 + (DM1_err/DM1)**2)
+dA_mean = dM2dA(dM_mean, zbao)
+dA_err = dM2dA(dM_err, zbao)  # needs to be checked
+
+print("bao_err^2:", dA_err**2)
+print("zbao: ", zbao)
+# print(bao_err**2)
+# print(bao_cov)
+
+# config11: z=0.41 to 0.80 (zref=0.605)
+# config13: z=0.60 to 1.03 (zref=0.815)
+# command line args
+config_file = sys.argv[1]
+zmin = float(sys.argv[2])
+zmax = float(sys.argv[3])
+zref = float(sys.argv[4]) if len(sys.argv) > 4 else (zmin + zmax)/2.
+
+print("Passed args:")
+print(f"config_file: {config_file}")
+print(f"zmin, zmax, zref(passed/derived): {zmin}, {zmax}, {zref}")
+
+chain_path = f'../{config_file}/1.txt'             
+colnames = col_extract(chain_path)
+chain_data = pd.read_csv(chain_path, sep=r'\s+', comment='#', names=colnames)
+# print(chain_data)
+# print(len(chain_data.index))
+chain_len = len(chain_data.index)
+
+# generating n random numbers from a Gaussian distribution
+da1_arr_gauss = np.random.normal(dA_mean[0], dA_err[0], chain_len)
+da2_arr_gauss = np.random.normal(dA_mean[1], dA_err[1], chain_len)
+da3_arr_gauss = np.random.normal(dA_mean[2], dA_err[2], chain_len)
+
+# compute ratio for each chain line
+mu1_arr = np.zeros(chain_len)
+mu2_arr = np.zeros(chain_len)
+mu3_arr = np.zeros(chain_len)
+
+for ii, each_chain in enumerate(chain_data.iterrows()):
+    mu_fid1 = 25. + 5.*np.log10(FlatLambdaCDM(100, 0.3).luminosity_distance(zbao[0]).value)
+    mu_fid2 = 25. + 5.*np.log10(FlatLambdaCDM(100, 0.3).luminosity_distance(zbao[1]).value)
+    mu_fid3 = 25. + 5.*np.log10(FlatLambdaCDM(100, 0.3).luminosity_distance(zbao[2]).value)
+    mu1_arr[ii] = mu_fid1 + quadratic(zbao[0], each_chain[1]['a_sn'], each_chain[1]['b_sn'], zref=zref)
+    mu2_arr[ii] = mu_fid2 + quadratic(zbao[1], each_chain[1]['a_sn'], each_chain[1]['b_sn'], zref=zref)
+    mu3_arr[ii] = mu_fid3 + quadratic(zbao[2], each_chain[1]['a_sn'], each_chain[1]['b_sn'], zref=zref)
+
+dl1_arr = mu2DL(mu1_arr)
+dl2_arr = mu2DL(mu2_arr)
+dl3_arr = mu2DL(mu3_arr)
+
+R1_arr = (dl1_arr/dl2_arr) / (da1_arr_gauss/da2_arr_gauss)
+R2_arr = (dl3_arr/dl2_arr) / (da3_arr_gauss/da2_arr_gauss)
+
+R1_arr_mean = np.average(R1_arr, weights=chain_data['weight'].to_numpy())
+R2_arr_mean = np.average(R2_arr, weights=chain_data['weight'].to_numpy())
+
+# construction of covariance matrix to see correlation between data at diff z
+corr_mat = np.zeros((2, 2))
+
+corr_mat[0, 0] = np.sum((R1_arr - R1_arr_mean)**2) / (chain_len - 1)
+corr_mat[1, 1] = np.sum((R2_arr - R2_arr_mean)**2) / (chain_len - 1)
+corr_mat[0, 1] = np.sum((R1_arr - R1_arr_mean)*(R2_arr - R2_arr_mean)) / (chain_len - 1)
+corr_mat[1, 0] = corr_mat[0, 1]
+print("Correlation Matrix:")
+print(corr_mat)
+if WRITE_FILES: np.savetxt('corr_mat_draw_DA.txt', corr_mat)
+print(R1_arr_mean)
+print(R2_arr_mean)
+
+# plt.subplot(1, 2, 1)
+# plt.hist(R1_arr, bins=50)
+# plt.subplot(1, 2, 2)
+# plt.hist(R2_arr, bins=50)
+# plt.show()
+
+
+# corr_mat[0, 0]
+z_arr = np.linspace(0, 1.3)
+
+z_bao = np.array([zbao[0], zbao[2]])
+R_arr_mean = np.array([R1_arr_mean, R2_arr_mean])
+
+print("matrices")
+chisq = (((1+z_bao)/(1+zbao[1]))**2 - R_arr_mean).T @ np.linalg.inv(corr_mat) @ (((1+z_bao)/(1+zbao[1]))**2 - R_arr_mean)
+print("chisq:", chisq)
+print("p val:", 1 - stats.chi2.cdf(chisq, 2))
+print("diagonalized cov mat")
+chisq = (((1+z_bao)/(1+zbao[1]))**2 - R_arr_mean).T @ np.linalg.inv(np.diag(np.diag(corr_mat))) @ (((1+z_bao)/(1+zbao[1]))**2 - R_arr_mean)
+print("chisq:", chisq)
+print("p val:", 1 - stats.chi2.cdf(chisq, 2))
+# print(z_bao)
+# print(R_arr_mean)
+# print(((1+z_bao)/(1+zbao[1]))**2)
+
+# plt.plot(z_arr, ((1+z_arr)/(1+zbao[1]))**2, label=r'$\left(\frac{1+z}{1+z_{\rm ref}}\right)^{2}$')
+# plt.errorbar(
+#     zbao[0], R1_arr_mean, 
+#     np.sqrt(corr_mat[0, 0]), 
+#     fmt='.', 
+#     label=r'$\frac{D_{L}(z_1)/D_{L}(z_{\rm ref})}{D_{A}(z_1)/D_{A}(z_{\rm ref})}$',
+#     capsize=3
+#     )
+# plt.errorbar(
+#     zbao[2], 
+#     R2_arr_mean, 
+#     np.sqrt(corr_mat[1, 1]), 
+#     fmt='.', 
+#     label=r'$\frac{D_{L}(z_3)/D_{L}(z_{\rm ref})}{D_{A}(z_3)/D_{A}(z_{\rm ref})}$',
+#     capsize=3
+#     )
+# plt.show()

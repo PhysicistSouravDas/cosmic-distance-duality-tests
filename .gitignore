@@ -1,0 +1,14 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# dirs to ignore
+data/
+plots/
+
+# Flake8 configguration file
+.flake8
+
+# Virtual environment
+.venv
