@@ -27,6 +27,8 @@ logging.basicConfig(
     format='[%(levelname)s] %(message)s'
 )
 logger = logging.getLogger(__name__)
+# Suppress Matplotlib INFO logs —
+logging.getLogger('matplotlib').setLevel(logging.WARNING)
 
 # ZMIN, ZMAX = 0.0, 1.3  # only used for plotting
 
@@ -65,41 +67,6 @@ def parse_arguments():
 
     return data_file_path, bao_data_file_path, args.zmin, args.zmax
 
-DATA_FILE_PATH, BAO_DATA_FILE_PATH, ZMIN, ZMAX = parse_arguments()
-# print(f'File read: {DATA_FILE_PATH}')
-# print(f'File read: {BAO_DATA_FILE_PATH}')
-
-# Checking whether plot directory exist to save plots
-if not os.path.exists('plots'):
-    os.makedirs('plots')
-
-# Reading data to plot from file
-sn_df = pd.read_csv(DATA_FILE_PATH, sep=r'\s+', escapechar='#')
-bao_df = pd.read_csv(f'{BAO_DATA_FILE_PATH}', sep=r'\s+', escapechar='#')
-sn_df.columns = sn_df.columns.str.strip()
-bao_df.columns = bao_df.columns.str.strip()
-sn_dataset_file_name = DATA_FILE_PATH._str.split('/')[-1]
-sn_dataset_name = sn_dataset_file_name.split('_')[0]
-print(sn_dataset_name)
-z_min_fit = sn_dataset_file_name.split('_')[1]
-z_max_fit = sn_dataset_file_name.split('_')[2]
-print(f"Dataframe read from file: \n{sn_df}")
-print(f"SN dataset: {sn_dataset_name} in z range {z_min_fit} to {z_max_fit}\n")
-print(f"Dataframe (BAO) read from file: \n{bao_df}")
-
-# numpyfication
-z_numerator = sn_df.z_numerator.to_numpy()
-z_denominator = sn_df.z_denominator.to_numpy()
-dL_ratio = sn_df.dL_ratio.to_numpy()
-dL_ratio_err = sn_df.dL_ratio_err.to_numpy()
-
-dA_ratio = bao_df.dA_ratio.to_numpy()
-dA_ratio_err = bao_df.dA_ratio_err.to_numpy()
-
-print(f"Ratio pairs found: {z_numerator.size}")
-
-z_arr = np.linspace(ZMIN, ZMAX)
-
 def compute_ratio_of_ratios(dL_ratio, dA_ratio, dL_ratio_err, dA_ratio_err):
     """
     Convention: Always keep z_fixed in the denominator
@@ -109,31 +76,70 @@ def compute_ratio_of_ratios(dL_ratio, dA_ratio, dL_ratio_err, dA_ratio_err):
 
     return dL_ratio/dA_ratio, err * dL_ratio/dA_ratio
 
-Rx_by_Rfixed, Rx_by_Rfixed_err = compute_ratio_of_ratios(
-    dL_ratio, dA_ratio, dL_ratio_err, dA_ratio_err
-    )
-print(Rx_by_Rfixed, Rx_by_Rfixed_err)
+def main():
+    DATA_FILE_PATH, BAO_DATA_FILE_PATH, ZMIN, ZMAX = parse_arguments()
+    # print(f'File read: {DATA_FILE_PATH}')
+    # print(f'File read: {BAO_DATA_FILE_PATH}')
 
-plt.figure(figsize=(10, 8), dpi=500)
-# plotting the model line
-plt.plot(
-    z_arr, ((1+z_arr)/(1+z_denominator[0]))**2, 
-    label=r'$\left(\frac{1+z}{1+z_{\rm ref}}\right)^{2}$'
-    )
+    # Checking whether plot directory exist to save plots
+    if not os.path.exists('plots'):
+        os.makedirs('plots')
 
-for ii in range(dL_ratio.size):
-    plt.errorbar(
-        z_numerator[ii], Rx_by_Rfixed[ii],
-        Rx_by_Rfixed_err[ii],
-        fmt='.',
-        label=rf'$\frac{{D_L(z_{ii+1})/D_L(z_{{\rm ref}})}}{{D_A(z_{ii+1})/D_A(z_{{\rm ref}})}}$',
-        capsize=3
-    )
+    # Reading data to plot from file
+    sn_df = pd.read_csv(DATA_FILE_PATH, sep=r'\s+', escapechar='#')
+    bao_df = pd.read_csv(f'{BAO_DATA_FILE_PATH}', sep=r'\s+', escapechar='#')
+    sn_df.columns = sn_df.columns.str.strip()
+    bao_df.columns = bao_df.columns.str.strip()
+    sn_dataset_file_name = DATA_FILE_PATH._str.split('/')[-1]
+    sn_dataset_name = sn_dataset_file_name.split('_')[0]
+    print(sn_dataset_name)
+    z_min_fit = sn_dataset_file_name.split('_')[1]
+    z_max_fit = sn_dataset_file_name.split('_')[2]
+    print(f"Dataframe read from file: \n{sn_df}")
+    print(f"SN dataset: {sn_dataset_name} in z range {z_min_fit} to {z_max_fit}\n")
+    print(f"Dataframe (BAO) read from file: \n{bao_df}")
 
-plt.title(rf'$z_{{\rm ref}}$: {z_denominator[0]}, 0.41 to 1.03', fontsize=18)
-plt.xlabel('z', fontsize=18)
-plt.ylabel(r'$\frac{D_{L}(z)/D_{L}(z_{\rm ref})}{D_{A}(z)/D_{A}(z_{\rm ref})}$', fontsize=18)
-plt.legend(ncols=3, fontsize=18)
-plt.xticks(fontsize=15)
-plt.yticks(fontsize=15)
-plt.savefig('plots/plot_model_correct_config_14.png')
+    # numpyfication
+    z_numerator = sn_df.z_numerator.to_numpy()
+    z_denominator = sn_df.z_denominator.to_numpy()
+    dL_ratio = sn_df.dL_ratio.to_numpy()
+    dL_ratio_err = sn_df.dL_ratio_err.to_numpy()
+
+    dA_ratio = bao_df.dA_ratio.to_numpy()
+    dA_ratio_err = bao_df.dA_ratio_err.to_numpy()
+
+    print(f"Ratio pairs found: {z_numerator.size}")
+
+    z_arr = np.linspace(ZMIN, ZMAX)
+
+    Rx_by_Rfixed, Rx_by_Rfixed_err = compute_ratio_of_ratios(
+        dL_ratio, dA_ratio, dL_ratio_err, dA_ratio_err
+        )
+    print(Rx_by_Rfixed, Rx_by_Rfixed_err)
+
+    plt.figure(figsize=(10, 8), dpi=500)
+    # plotting the model line
+    plt.plot(
+        z_arr, ((1+z_arr)/(1+z_denominator[0]))**2, 
+        label=r'$\left(\frac{1+z}{1+z_{\rm ref}}\right)^{2}$'
+        )
+
+    for ii in range(dL_ratio.size):
+        plt.errorbar(
+            z_numerator[ii], Rx_by_Rfixed[ii],
+            Rx_by_Rfixed_err[ii],
+            fmt='.',
+            label=rf'$\frac{{D_L(z_{ii+1})/D_L(z_{{\rm ref}})}}{{D_A(z_{ii+1})/D_A(z_{{\rm ref}})}}$',
+            capsize=3
+        )
+
+    plt.title(rf'$z_{{\rm ref}}$: {z_denominator[0]}, 0.41 to 1.03', fontsize=18)
+    plt.xlabel('z', fontsize=18)
+    plt.ylabel(r'$\frac{D_{L}(z)/D_{L}(z_{\rm ref})}{D_{A}(z)/D_{A}(z_{\rm ref})}$', fontsize=18)
+    plt.legend(ncols=3, fontsize=18)
+    plt.xticks(fontsize=15)
+    plt.yticks(fontsize=15)
+    plt.savefig('plots/plot_model_correct_config_14.png')
+
+if __name__ == '__main__':
+    main()
