@@ -10,10 +10,24 @@ The chains are obtained from running the Cobaya code with a custom supernovae li
     * `calc_dA_ratio()`
     * `calc_dL_ratio()`
     * `compute_ratio_pairs()`
-* `compute_ratio_jla.py`: Calculates ratio of ratios and saves data to file (in the format `{SN_DATASET}_{zmin}_{zmax}_{zref}.txt)`. Uses few functions from `jla_script`, `dist_ratio_calc.compute_ratio_pairs` and the MCMC chain data.
+* `compute_ratio_jla.py`: Calculates ratio of ratios and saves data to file (in the format `{SN_DATASET}_{zmin}_{zmax}_{zref}.txt)`. Uses few functions from `jla_script`, `dist_ratio_calc.compute_ratio_pairs`, the MCMC chain data, SN and BAO data.
 * `eth_rel_plot.py`: Plot ratio of ratios with redshift. Uses data generated from `compute_ratio_jla.py`.
 * `draw_DA.py`: Samples Gaussian angular diameter distances from BAO data to study correlations in the ratio of ratios at different redshifts for a given chain.
 * `compute_chisq_corr_mat.py`: Plots the correlation matrix, using data generated from `draw_DA.py`.
+
+## SN and BAO Data
+
+The SN data, if installed through Cobaya, is stored in a path like this: `cobaya_packages/data/sn_data`, which has the following SNe data:
+
+1. JLA
+1. Pantheon
+1. PantheonPlus
+1. Union3
+1. DESY5
+
+All the datasets comes among two classes, first, where magnitude (mb) is supplied, second, where distance modulus (mu) is supplied. PantheonPlus and DESY5 belongs to the second class.
+
+The BAO data includes the DESI DR2 data at `/cobaya_packages/data/bao_data/desi_bao_dr2`.
 
 ## TODO
 
