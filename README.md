@@ -25,7 +25,7 @@ The SN data, if installed through Cobaya, is stored in a path like this: `cobaya
 1. Union3
 1. DESY5
 
-All the datasets comes among two classes, first, where magnitude (mb) is supplied, second, where distance modulus (mu) is supplied. PantheonPlus and DESY5 belongs to the second class.
+All the datasets comes among two classes, first, where magnitude (mb) is supplied, second, where distance modulus (mu) is supplied. DESY5 belongs to the second class, while PantheonPlus belonging to both classes.
 
 The BAO data includes the DESI DR2 data at `/cobaya_packages/data/bao_data/desi_bao_dr2`.
 
