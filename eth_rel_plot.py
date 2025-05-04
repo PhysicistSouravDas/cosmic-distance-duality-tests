@@ -77,13 +77,14 @@ def compute_ratio_of_ratios(dL_ratio, dA_ratio, dL_ratio_err, dA_ratio_err):
     return dL_ratio/dA_ratio, err * dL_ratio/dA_ratio
 
 def main():
+    IMG_DIR = 'plots'
     DATA_FILE_PATH, BAO_DATA_FILE_PATH, ZMIN, ZMAX = parse_arguments()
     # print(f'File read: {DATA_FILE_PATH}')
     # print(f'File read: {BAO_DATA_FILE_PATH}')
 
     # Checking whether plot directory exist to save plots
-    if not os.path.exists('plots'):
-        os.makedirs('plots')
+    if not os.path.exists(IMG_DIR):
+        os.makedirs(IMG_DIR)
 
     # Reading data to plot from file
     sn_df = pd.read_csv(DATA_FILE_PATH, sep=r'\s+', escapechar='#')
@@ -139,7 +140,7 @@ def main():
     plt.legend(ncols=3, fontsize=18)
     plt.xticks(fontsize=15)
     plt.yticks(fontsize=15)
-    plt.savefig('plots/plot_model_correct_config_14.png')
+    plt.savefig(f'{IMG_DIR}/plot_model_{sn_dataset_file_name.removesuffix('.txt')}.png')
 
 if __name__ == '__main__':
     main()
