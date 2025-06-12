@@ -7,7 +7,9 @@ Modified: 16 April 2025
 ```python
 python3 eth_rel_plot.py <data_file_path>
 ```
-e.g: `python3 eth_rel_plot.py ./data/JLA_0.41_1.03_0.72.txt`
+e.g: 
+`python3 eth_rel_plot.py ./data/JLA_0.41_1.03_0.72.txt`
+`python3 eth_rel_plot.py ./data/JLA_0.41_1.03_0.72.txt --zmin 0.0 --zmax 1.3`
 Saves plots in ./plots/ directory
 """
 
@@ -94,8 +96,8 @@ def main():
     sn_dataset_file_name = DATA_FILE_PATH._str.split('/')[-1]
     sn_dataset_name = sn_dataset_file_name.split('_')[0]
     print(sn_dataset_name)
-    z_min_fit = sn_dataset_file_name.split('_')[1]
-    z_max_fit = sn_dataset_file_name.split('_')[2]
+    z_min_fit = float(sn_dataset_file_name.split('_')[1])
+    z_max_fit = float(sn_dataset_file_name.split('_')[2])
     print(f"Dataframe read from file: \n{sn_df}")
     print(f"SN dataset: {sn_dataset_name} in z range {z_min_fit} to {z_max_fit}\n")
     print(f"Dataframe (BAO) read from file: \n{bao_df}")
@@ -134,8 +136,8 @@ def main():
             capsize=3
         )
 
-    plt.title(rf'$z_{{\rm ref}}$: {z_denominator[0]}, 0.41 to 1.03', fontsize=18)
-    plt.xlabel('z', fontsize=18)
+    plt.title(rf'$z_{{\rm ref}}$: {z_denominator[0]}, {z_min_fit:.2f} to {z_max_fit:.2f}', fontsize=18)
+    plt.xlabel(r'$z$', fontsize=18)
     plt.ylabel(r'$\frac{D_{L}(z)/D_{L}(z_{\rm ref})}{D_{A}(z)/D_{A}(z_{\rm ref})}$', fontsize=18)
     plt.legend(ncols=3, fontsize=18)
     plt.xticks(fontsize=15)

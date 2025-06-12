@@ -36,5 +36,6 @@ The BAO data includes the DESI DR2 data at `/cobaya_packages/data/bao_data/desi_
 * Refactor code to follow [PEP8](https://peps.python.org/pep-0008/) style guidelines.
 * Allow user-defined paths for SN and BAO data through variables or configuration.
 * Document the usage of the scripts in more detail.
-* ~Take~ in `FIXED_INDX` as an (optional) argument in `compute_ratio_jla.py`.
+* Take in `FIXED_INDX` as an (optional) argument in `compute_ratio_jla.py`.
 * Make `zmin` and `zmax` as optional arguements for unbinned analysis in `compute_ratio_jla.py` and other scripts.
+* ~Update to correct title of the final plot generated from `eth_rel_plot.py` script.~
