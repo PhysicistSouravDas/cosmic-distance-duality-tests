@@ -23,7 +23,8 @@ from jla_script import make_percentile, quadratic, col_extract
 
 # sn stuff (cobaya)
 sn_data_file = '/Users/physicistsouravdas/Public/Dev/Grad_school_project2/'\
-    +'eth/cobaya_packages/data/sn_data/JLA/jla_lcparams.txt'
+    +'eth/cobaya_packages/data/sn_data/Pantheon/lcparam_full_long_zhel.txt'
+    # +'eth/cobaya_packages/data/sn_data/JLA/jla_lcparams.txt'
 sn_data = np.genfromtxt(sn_data_file)
 
 z_arr = sn_data[:, 1]
