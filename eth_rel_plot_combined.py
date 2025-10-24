@@ -96,6 +96,7 @@ def compute_ratio_of_ratios(dL_ratio, dA_ratio, dL_ratio_err, dA_ratio_err):
 def main():
     IMG_DIR = 'plots'
     DATA_FILE_PATH, BAO_DATA_FILE_PATH, ZMIN, ZMAX, combined_mode = parse_arguments()
+    OFFSET = 0.0
     # print(f'File read: {DATA_FILE_PATH}')
     # print(f'File read: {BAO_DATA_FILE_PATH}')
 
@@ -116,10 +117,10 @@ def main():
     direction_factor = 1
     for indx in range(len(DATA_FILE_PATH)):
         if indx % 2 == 1:
-            offset = 0.03 * direction_factor * ((indx + 1) // 2)
+            offset = OFFSET * direction_factor * ((indx + 1) // 2)
             direction_factor = -1
         else:
-            offset = 0.03 * direction_factor * ((indx + 1) // 2)
+            offset = OFFSET * direction_factor * ((indx + 1) // 2)
             direction_factor = 1
         # Select a color for the current dataset
         current_color = colors[indx % len(colors)]
@@ -156,7 +157,7 @@ def main():
         if indx == 0:
             # Plotting the model line only once
             plt.plot(
-                z_arr, ((1+z_arr)/(1+z_denominator[0]))**2, 
+                z_arr, ((1+z_arr)/(1+z_denominator[0]))**2, 'k-',
                 label=r'$\left(\frac{1+z}{1+z_{\rm ref}}\right)^{2}$'
                 )
 
@@ -178,11 +179,12 @@ def main():
             label_added = True
         # offset += 0.03
 
-    plt.xlabel(r'$z$', fontsize=18)
-    plt.ylabel(r'$\frac{D_{L}(z)/D_{L}(z_{\rm ref})}{D_{A}(z)/D_{A}(z_{\rm ref})}$', fontsize=18)
-    plt.legend(ncols=3, fontsize=18)
-    plt.xticks(fontsize=15)
-    plt.yticks(fontsize=15)
+    plt.xlabel(r'$z$', fontsize=20)
+    # plt.ylabel(r'$\frac{D_{L}(z)/D_{L}(z_{\rm ref})}{D_{A}(z)/D_{A}(z_{\rm ref})}$', fontsize=18)
+    plt.ylabel(r'$\mathcal{R}(z, z_{\rm ref})$', fontsize=18)
+    plt.legend(fontsize=20)
+    plt.xticks(fontsize=18)
+    plt.yticks(fontsize=18)
     if combined_mode:
         plt.title(rf'$z_{{\rm ref}}$: {z_denominator[0]}, combined dataset', fontsize=18)
         plt.savefig(f'{IMG_DIR}/plot_model_combined.png')

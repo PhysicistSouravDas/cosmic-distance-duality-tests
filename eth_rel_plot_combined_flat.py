@@ -156,8 +156,8 @@ def main():
         if indx == 0:
             # Plotting the model line only once
             plt.plot(
-                z_arr, ((1+z_arr)/(1+z_denominator[0]))**2/(((1+z_arr)/(1+z_denominator[0]))**2), 
-                label=r'$\left(\frac{1+z}{1+z_{\rm ref}}\right)^{2}$'
+                z_arr, ((1+z_arr)/(1+z_denominator[0]))**2/(((1+z_arr)/(1+z_denominator[0]))**2), 'k-',
+                # label=r'$\left(\frac{1+z}{1+z_{\rm ref}}\right)^{2}$'
                 )
 
         label_added = False  # Only one label per dataset in the legend
@@ -179,10 +179,11 @@ def main():
         # offset += 0.03
 
     plt.xlabel(r'$z$', fontsize=18)
-    plt.ylabel(r'$\frac{D_{L}(z)/D_{L}(z_{\rm ref})}{D_{A}(z)/D_{A}(z_{\rm ref})}$', fontsize=18)
+    # plt.ylabel(r'$\frac{D_{L}(z)/D_{L}(z_{\rm ref})}{D_{A}(z)/D_{A}(z_{\rm ref})}$', fontsize=18)
+    plt.ylabel(r'$\mathcal{R}(z, z_{\rm ref})\Bigg/\left(\frac{1+z}{1+z_{\rm ref}}\right)^{2}$', fontsize=18)
     plt.legend(ncols=3, fontsize=18)
-    plt.xticks(fontsize=15)
-    plt.yticks(fontsize=15)
+    plt.xticks(fontsize=18)
+    plt.yticks(fontsize=18)
     if combined_mode:
         plt.title(rf'$z_{{\rm ref}}$: {z_denominator[0]}, combined dataset', fontsize=18)
         plt.savefig(f'{IMG_DIR}/plot_model_combined_flat.png')
