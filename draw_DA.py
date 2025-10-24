@@ -1,13 +1,35 @@
 """
-python3 draw_DA.py config11_chains 0.41 0.80
+Samples Gaussian angular diameter distances from BAO data to find the
+correlation in the ratio of ratios at different redshifts for a given chain.
+Also finds the p-value.
+
+Run the script as in following::
+
+    python3 draw_DA.py --chain config11_chains --zmin 0.41 --zmax 0.80 \
+            [--zref zref_value (optional)] [--bao-data bao/data/path]
+
+The default path is set to DESI DR2 data, and omitting `--bao-data` flag will
+result in either using the default data or `FileNotFoundError`.
+
+Or, pass every setting in a yaml file and provide the path to the yaml file::
+
+    python3 draw_DA.py --yaml config.yaml
+    
+(Depracated) Old way::
+
+    python3 draw_DA.py config11_chains 0.41 0.80
+
+Author: Sourav Das
 """
 
+import argparse
 import pandas as pd
 import numpy as np
 from scipy import stats
 import matplotlib.pyplot as plt
 from astropy.cosmology import FlatLambdaCDM
 import sys
+import yaml
 
 WRITE_FILES = False  # save matrices and all other files to text files
 
@@ -30,8 +52,54 @@ def dM2dA(dM, z): return dM/(1+z)
 def quadratic(z, a, b, zref):
     return a*(z-zref)**2 + b*(z-zref)
 
-bao_data_path = '/Users/physicistsouravdas/Public/Dev/Grad_school_project2/eth/cobaya_packages/data/bao_data/desi_2024_gaussian_bao_ALL_GCcomb_mean.txt'
-bao_cov_path = '/Users/physicistsouravdas/Public/Dev/Grad_school_project2/eth/cobaya_packages/data/bao_data/desi_2024_gaussian_bao_ALL_GCcomb_cov.txt'
+def args_parse():
+    """
+    Parse the arguments using argparse.ArgumentParser()
+    Enforces that either `--yaml` is passed or other args, not both of the
+    classes of args together.
+
+    Returns args object containing all argument values.
+    """
+    parser = argparse.ArgumentParser(
+                description='Find covariance and p-value from chains'
+            )
+    yaml_group.add_argument_group(
+                "YAML mode (mutually exclusive with the CLI mode)"
+            )
+    yaml_group.add_argument("--yaml", help="Path yo yaml config file")
+
+    cli_group.add_argument_group(
+                "CLI mode (mutually exclusive with the YAML mode)"
+            )
+    cli_group.add_argument("--chain", help="Path to Cobaya chain folder")
+    cli_group.add_argument("--zmin", help="Min z value")
+    cli_group.add_argument("--zmax", help="Max z value")
+    cli_group.add_argument("--zref", help="zref value")
+    cli_group.add_argument("--bao-data", help="Full path to BAO data")
+
+    args = parser.parse_args()
+
+    # enforcing only one mode is active
+    using_yaml = args.yaml is not None
+    using_manual = (args.chain is not None or args.zmin is not None
+                    or args.zmax is not None)
+
+    if using_yaml and using manual:
+        parser.error("--yaml cannot be used with --chain, --zmin, --zmax")
+    if not using_yaml and not using_manual:
+        parser.error("Specify either --yaml or --chain, --zmin, --zmax")
+
+    # Read the yaml file if provided, and add in args
+
+    return args
+
+if __name__ == '__main__':
+
+# bao_data_path = '/Users/physicistsouravdas/Public/Dev/Grad_school_project2/eth/cobaya_packages/data/bao_data/desi_2024_gaussian_bao_ALL_GCcomb_mean.txt'
+# bao_cov_path = '/Users/physicistsouravdas/Public/Dev/Grad_school_project2/eth/cobaya_packages/data/bao_data/desi_2024_gaussian_bao_ALL_GCcomb_cov.txt'
+# desi dr2
+bao_data_path = '/Users/physicistsouravdas/Public/Dev/Grad_school_project2/eth/cobaya_packages/data/bao_data/desi_bao_dr2/desi_gaussian_bao_ALL_GCcomb_mean.txt'
+bao_cov_path = '/Users/physicistsouravdas/Public/Dev/Grad_school_project2/eth/cobaya_packages/data/bao_data/desi_bao_dr2/desi_gaussian_bao_ALL_GCcomb_cov.txt'
 
 dM_cov = np.loadtxt(bao_cov_path)
 
@@ -105,6 +173,7 @@ R1_arr_mean = np.average(R1_arr, weights=chain_data['weight'].to_numpy())
 R2_arr_mean = np.average(R2_arr, weights=chain_data['weight'].to_numpy())
 
 # construction of covariance matrix to see correlation between data at diff z
+# despite the name corr_mat, it is not a correlation matrix, but a cov_mat
 corr_mat = np.zeros((2, 2))
 
 corr_mat[0, 0] = np.sum((R1_arr - R1_arr_mean)**2) / (chain_len - 1)
