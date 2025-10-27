@@ -89,14 +89,20 @@ def args_parse():
     if not using_yaml and not using_manual:
         parser.error("Specify either --yaml or --chain, --zmin, --zmax")
 
+    # required args
+    required = ['chain', 'zmin', 'zmax', 'bao_data']
+
     # Read the yaml file if provided, and add in args
     if using_yaml:
         with open(args.yaml) as f:
             config = yaml.safe_load(f)
+        # validate that the required args are as keywords
+        for r in required:
+            if config.get(r) is None:
+                parser.error(f"Please provide {r} in YAML config file.")
         return config
 
-    # validate required args
-    required = ['chain', 'zmin', 'zmax', 'bao_data']
+    # validate the required args
     for r in required:
         if getattr(args, r) is None:
             parser.error(f"--{r.replace('_', '-')} is required in CLI mode.")
