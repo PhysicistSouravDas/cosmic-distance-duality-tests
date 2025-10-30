@@ -6,13 +6,19 @@ TODO: Also merge `eth_rel_plot_combined_flat.py` into this script.
 
 Author: Sourav Das
 
-```python
-python3 eth_rel_plot.py <data_file_path>
-```
-e.g: 
-`python3 eth_rel_plot.py ./data/JLA_0.41_1.03_0.72.txt`
-`python3 eth_rel_plot.py ./data/JLA_0.41_1.03_0.72.txt --zmin 0.0 --zmax 1.3`
-Saves plots in ./plots/ directory
+The code runs with the following arguments::
+
+    python3 eth_rel_plot.py <data_file_path or paths> [--zmin 0.0] [--zmax 1.3] \
+            --plot-dir plots
+
+E.g run::
+
+    python3 eth_rel_plot.py ./data/JLA_0.41_1.03_0.72.txt
+    python3 eth_rel_plot.py ./data/JLA_0.41_1.03_0.72.txt --zmin 0.0 --zmax 1.3
+    python3 eth_rel_plot.py ./data/JLA_0.41_1.03_0.72.txt ./data/DESY5_0.41_1.03_0.72.txt \ 
+        --zmin 0.0 --zmax 1.3 --plot-dir plots
+
+Saves plots in supplied directory by --plot-dir flag.
 """
 
 import os
