@@ -8,17 +8,18 @@ Author: Sourav Das
 
 The code runs with the following arguments::
 
-    python3 eth_rel_plot.py <data_file_path or paths> [--zmin 0.0] [--zmax 1.3] \
-            --plot-dir plots
+    python3 eth_rel_plot.py --data-file <data_file_path or paths> \
+            [--zmin 0.0] [--zmax 1.3] --plot-dir plots
 
 E.g run::
 
-    python3 eth_rel_plot.py ./data/JLA_0.41_1.03_0.72.txt
-    python3 eth_rel_plot.py ./data/JLA_0.41_1.03_0.72.txt --zmin 0.0 --zmax 1.3
-    python3 eth_rel_plot.py ./data/JLA_0.41_1.03_0.72.txt ./data/DESY5_0.41_1.03_0.72.txt \ 
-        --zmin 0.0 --zmax 1.3 --plot-dir plots
+    python3 eth_rel_plot.py --data-file data/JLA_0.41_1.03_0.72.txt --plot-dir plots
+    python3 eth_rel_plot.py --data-file ./data/JLA_0.41_1.03_0.72.txt \
+            --zmin 0.0 --zmax 1.3 --plot-dir plots
+    python3 eth_rel_plot.py --data-file data/JLA_0.41_1.03_0.72.txt \
+            data/DESY5_0.41_1.03_0.72.txt --zmin 0.0 --zmax 1.3 --plot-dir plots
 
-Saves plots in supplied directory by --plot-dir flag.
+Saves plots in supplied directory by `--plot-dir` flag.
 """
 
 import os
@@ -34,7 +35,6 @@ import pandas as pd
 # Logging config
 logging.basicConfig(
     level=logging.INFO,
-    format='[%(levelname)s] %(message)s'
 )
 logger = logging.getLogger(__name__)
 # Suppress Matplotlib INFO logs —
@@ -55,7 +55,7 @@ def parse_arguments():
         )
     """
     parser = argparse.ArgumentParser(prog=sys.argv[0])
-    parser.add_argument('data_file', nargs='+', help='data file name(s)')
+    parser.add_argument('--data-file', nargs='+', help='data file name(s)')
     parser.add_argument(
         '--zmin', type=float, default=0.0, help='Minimum z value for plotting'
         )
