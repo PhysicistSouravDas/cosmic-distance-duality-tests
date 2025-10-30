@@ -21,6 +21,11 @@ Or, pass every setting in a yaml file and provide the path to the yaml file::
 
 Author: Sourav Das
 """
+# TODO: The object returned from argparse is not same as returned from
+# the read YAML file, so we cannot access argparse_args and yaml_args
+# using the same dot notation. The next thing is to implement that so
+# that we can access the args/params using the dot notation from the
+# YAML file too.
 
 import argparse
 import pandas as pd
@@ -59,6 +64,8 @@ def args_parse():
     classes of args together.
 
     Returns args object containing all argument values.
+    The returned args with YAML mode and CLI mode is consistent, so that it
+    can be easily treated elsewhere in the code.
     """
     parser = argparse.ArgumentParser(
                 description='Find covariance and p-value from chains'
@@ -72,9 +79,9 @@ def args_parse():
                 "CLI mode (mutually exclusive with the YAML mode)"
             )
     cli_group.add_argument("--chain", help="Path to Cobaya chain folder")
-    cli_group.add_argument("--zmin", help="Min z value")
-    cli_group.add_argument("--zmax", help="Max z value")
-    cli_group.add_argument("--zref", help="zref value")
+    cli_group.add_argument("--zmin", type=float, help="Min z value")
+    cli_group.add_argument("--zmax", type=float, help="Max z value")
+    cli_group.add_argument("--zref", type=float, help="zref value")
     cli_group.add_argument("--bao-data", help="Full path to BAO data")
 
     args = parser.parse_args()
@@ -147,16 +154,16 @@ if __name__ == '__main__':
     # config11: z=0.41 to 0.80 (zref=0.605)
     # config13: z=0.60 to 1.03 (zref=0.815)
     # command line args
-    config_file = sys.argv[1]
-    zmin = float(sys.argv[2])
-    zmax = float(sys.argv[3])
-    zref = float(sys.argv[4]) if len(sys.argv) > 4 else (zmin + zmax)/2.
-    
+    # config_file = sys.argv[1]
+    # zmin = float(sys.argv[2])
+    # zmax = float(sys.argv[3])
+    # zref = float(sys.argv[4]) if len(sys.argv) > 4 else (zmin + zmax)/2.
+    args = args_parse()
     print("Passed args:")
-    print(f"config_file: {config_file}")
-    print(f"zmin, zmax, zref(passed/derived): {zmin}, {zmax}, {zref}")
+    print(f"config_file: {args.chain}")
+    print(f"zmin, zmax, zref(passed/derived): {args.zmin}, {args.zmax}, {args.zref}")
     
-    chain_path = f'../{config_file}/1.txt'             
+    chain_path = f'{args.chain}/1.txt'             
     colnames = col_extract(chain_path)
     chain_data = pd.read_csv(chain_path, sep=r'\s+', comment='#', names=colnames)
     # print(chain_data)
