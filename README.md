@@ -52,8 +52,8 @@ The BAO data includes the DESI DR2 data at `/cobaya_packages/data/bao_data/desi_
 * Take in `FIXED_INDX` as an (optional) argument in `compute_ratio_jla.py`.
 * Make `zmin` and `zmax` as optional arguements for unbinned analysis in `compute_ratio_jla.py` and other scripts.
 * ~Update to correct title of the final plot generated from `eth_rel_plot.py` script.~
-* Modify `eth_rel_plot.py` to handle the task done by `eth_rel_plot_combined.py`.
-* Modify `eth_rel_plot.py` to handle the task done by `eth_rel_plot_combined_flat.py`.
+* ~Modify `eth_rel_plot.py` to handle the task done by `eth_rel_plot_combined.py`.~
+* ~Modify `eth_rel_plot.py` to handle the task done by `eth_rel_plot_combined_flat.py`.~
 * Modify `0_plot_sn_data.py` to do the task done by `0_plot_sn_data_des.py`.
 * Modify `compute_ratio_jla.py` to do the task done by `compute_ratio_desy.py`, and renaming to `compute_ratio_sn.py`.
 * Incorporate the effect of `massage.py` within `compute_ratio_sn.py`.
