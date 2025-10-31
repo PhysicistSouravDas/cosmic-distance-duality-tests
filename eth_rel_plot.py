@@ -1,5 +1,5 @@
 """
-Script to plot the ratios with redshift. Uses data from compute_ratio_jla.py
+Script to plot the ratios with redshift. Uses data from `compute_ratio_jla.py`
 This script also does combined ratio plot for multiple SNe.
 The functioning of `eth_rel_plot_combined.py` is merged into this script.
 TODO: Also merge `eth_rel_plot_combined_flat.py` into this script.
@@ -48,20 +48,20 @@ def parse_arguments():
     Parses CLI arguments and returns data file path and z limits for plotting.
     Returns:
         tuple: (
-        data_file_path: Path,
-        bao_data_file_path: Path,
-        args: argparse.Namespace,
-        combined_mode: bool
+            data_file_path: Path,
+            bao_data_file_path: Path,
+            args: argparse.Namespace,
+            combined_mode: bool,
         )
     """
     parser = argparse.ArgumentParser(prog=sys.argv[0])
     parser.add_argument('--data-file', nargs='+', help='data file name(s)')
     parser.add_argument(
         '--zmin', type=float, default=0.0, help='Minimum z value for plotting'
-        )
+    )
     parser.add_argument(
         '--zmax', type=float, default=1.3, help='Maximum z value for plotting'
-        )
+    )
     parser.add_argument('--plot-dir', help='Directory where to save save plot')
 
     args = parser.parse_args()
@@ -165,7 +165,7 @@ def main():
 
         Rx_by_Rfixed, Rx_by_Rfixed_err = compute_ratio_of_ratios(
             dL_ratio, dA_ratio, dL_ratio_err, dA_ratio_err
-            )
+        )
         print(Rx_by_Rfixed, Rx_by_Rfixed_err)
 
         if indx == 0:
@@ -173,7 +173,7 @@ def main():
             plt.plot(
                 z_arr, ((1+z_arr)/(1+z_denominator[0]))**2, 'k-',
                 label=r'$\left(\frac{1+z}{1+z_{\rm ref}}\right)^{2}$'
-                )
+            )
 
         label_added = False  # only one label per dataset in the legend
         logger.info('indx, %s; offset: %s', indx, offset)
