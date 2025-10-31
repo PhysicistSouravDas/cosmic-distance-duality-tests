@@ -2,22 +2,23 @@
 Script to plot the ratios with redshift. Uses data from `compute_ratio_jla.py`
 This script also does combined ratio plot for multiple SNe.
 The functioning of `eth_rel_plot_combined.py` is merged into this script.
-TODO: Also merge `eth_rel_plot_combined_flat.py` into this script.
 
 Author: Sourav Das
 
 The code runs with the following arguments::
 
-    python3 eth_rel_plot.py --data-file <data_file_path or paths> \
+    python3 eth_rel_plot.py --data-file <data_file_path or paths>
             [--zmin 0.0] [--zmax 1.3] --plot-dir plots
+            [--offset 0.0] --flatten
 
 E.g run::
 
     python3 eth_rel_plot.py --data-file data/JLA_0.41_1.03_0.72.txt --plot-dir plots
-    python3 eth_rel_plot.py --data-file ./data/JLA_0.41_1.03_0.72.txt \
-            --zmin 0.0 --zmax 1.3 --plot-dir plots
-    python3 eth_rel_plot.py --data-file data/JLA_0.41_1.03_0.72.txt \
+    python3 eth_rel_plot.py --data-file ./data/JLA_0.41_1.03_0.72.txt
+            --zmin 0.0 --zmax 1.3 --plot-dir plots --flatten
+    python3 eth_rel_plot.py --data-file data/JLA_0.41_1.03_0.72.txt
             data/DESY5_0.41_1.03_0.72.txt --zmin 0.0 --zmax 1.3 --plot-dir plots
+            --offset 0.1
 
 Saves plots in supplied directory by `--plot-dir` flag.
 """
@@ -69,6 +70,12 @@ def parse_arguments():
         help='Flatten the eth_rel_plot to straight line w.r.t y=1 line',
         action='store_true',
     )
+    parser.add_argument(
+        '--offset',
+        type=float,
+        default=0.0,
+        help='Offset values for very nearby points (only for multiple data files)',
+    )
 
     args = parser.parse_args()
 
@@ -78,7 +85,14 @@ def parse_arguments():
         )
 
     combined_mode = False
-    if len(args.data_file) > 1: combined_mode = True
+    if len(args.data_file) > 1:
+        combined_mode = True
+    else:
+        # offset rule for single file mode
+        if args.offset != 0.0:
+            parser.error(
+                '--offset can only be set when there are multiple --data-file arguments'
+            )
 
     # Initialization for paths
     data_file_paths = list(range(len(args.data_file)))
@@ -123,7 +137,7 @@ def main():
     DATA_FILE_PATH, BAO_DATA_FILE_PATH, args, combined_mode = parse_arguments()
     ZMIN, ZMAX = args.zmin, args.zmax
     IMG_DIR = args.plot_dir
-    OFFSET = 0.0  # take in optional arparse arg
+    OFFSET = args.offset
     # print(f'File read: {DATA_FILE_PATH}')
     # print(f'File read: {BAO_DATA_FILE_PATH}')
 
