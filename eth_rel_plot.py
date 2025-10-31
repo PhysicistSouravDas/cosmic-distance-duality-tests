@@ -35,6 +35,7 @@ import pandas as pd
 # Logging config
 logging.basicConfig(
     level=logging.INFO,
+    format='[%(levelname)s] %(message)s',
 )
 logger = logging.getLogger(__name__)
 # Suppress Matplotlib INFO logs —
@@ -63,6 +64,11 @@ def parse_arguments():
         '--zmax', type=float, default=1.3, help='Maximum z value for plotting'
     )
     parser.add_argument('--plot-dir', help='Directory where to save save plot')
+    parser.add_argument(
+        '--flatten',
+        help='Flatten the eth_rel_plot to straight line w.r.t y=1 line',
+        action='store_true',
+    )
 
     args = parser.parse_args()
 
@@ -103,6 +109,15 @@ def compute_ratio_of_ratios(dL_ratio, dA_ratio, dL_ratio_err, dA_ratio_err):
     err = np.sqrt((dL_ratio_err/dL_ratio)**2 + (dA_ratio_err/dA_ratio)**2)
 
     return dL_ratio/dA_ratio, err * dL_ratio/dA_ratio
+
+def normalize_ratio(quantity, z_numerator, z_denominator):
+    """
+    Normalize any quantity by [(1+z_i)/(1+z_ref)]^2
+    Returns normalized quantity
+    """
+    norm_q = quantity/(((1+z_numerator)/(1+z_denominator))**2)
+
+    return norm_q
 
 def main():
     DATA_FILE_PATH, BAO_DATA_FILE_PATH, args, combined_mode = parse_arguments()
@@ -170,8 +185,19 @@ def main():
 
         if indx == 0:
             # plotting the model line only once
+            # using ternary inside plt.plot() to plot non-flat/flat
             plt.plot(
-                z_arr, ((1+z_arr)/(1+z_denominator[0]))**2, 'k-',
+                z_arr,
+                (
+                    ((1+z_arr)/(1+z_denominator[0]))**2
+                    if not args.flatten
+                    else normalize_ratio(
+                        ((1+z_arr)/(1+z_denominator[0]))**2,
+                        z_arr,
+                        z_denominator[0]
+                    )
+                ),
+                'k-',
                 label=r'$\left(\frac{1+z}{1+z_{\rm ref}}\right)^{2}$'
             )
 
@@ -179,13 +205,29 @@ def main():
         logger.info('indx, %s; offset: %s', indx, offset)
 
         for ii in range(dL_ratio.size):
+            # using ternary again at multiple spots
+            # all quantities may be pre-computed later at if-else blocks and
+            # then be coded up to remove inline ternary expressions
             label_text = sn_dataset_name if not label_added else ""
             if combined_mode: label_pre = ''
             else:
                 label_pre = rf'$\frac{{D_L(z_{ii+1})/D_L(z_{{\rm ref}})}}{{D_A(z_{ii+1})/D_A(z_{{\rm ref}})}}$'
             plt.errorbar(
-                z_numerator[ii]+offset, Rx_by_Rfixed[ii],
-                Rx_by_Rfixed_err[ii],
+                z_numerator[ii]+offset,
+                (
+                    Rx_by_Rfixed[ii]
+                    if not args.flatten
+                    else normalize_ratio(
+                        Rx_by_Rfixed[ii], z_numerator[ii], z_denominator[0]
+                    )
+                ),
+                (
+                    Rx_by_Rfixed_err[ii]
+                    if not args.flatten
+                    else normalize_ratio(
+                        Rx_by_Rfixed_err[ii], z_numerator[ii], z_denominator[0]
+                    )
+                ),
                 fmt='.',
                 color=current_color,
                 # label=rf'$\frac{{D_L(z_{ii+1})/D_L(z_{{\rm ref}})}}{{D_A(z_{ii+1})/D_A(z_{{\rm ref}})}}$',
@@ -196,16 +238,23 @@ def main():
 
     plt.xlabel(r'$z$', fontsize=18)
     # plt.ylabel(r'$\frac{D_{L}(z)/D_{L}(z_{\rm ref})}{D_{A}(z)/D_{A}(z_{\rm ref})}$', fontsize=18)
-    plt.ylabel(r'$\mathcal{R}(z, z_{\rm ref})$', fontsize=18)
+    plt.ylabel(
+        r'$\mathcal{R}(z, z_{\rm ref})$'
+        if not args.flatten
+        else r'$\mathcal{R}(z, z_{\rm ref})\Bigg/\left(\frac{1+z}{1+z_{\rm ref}}\right)^{2}$',
+        fontsize=18,
+    )
     plt.legend(ncols=3, fontsize=18)
     plt.xticks(fontsize=15)
     plt.yticks(fontsize=15)
+    # file name suffix for non-flat/flat mode
+    sufx = '_flat' if args.flatten else ''
     if combined_mode:
         plt.title(rf'$z_{{\rm ref}}$: {z_denominator[0]}, combined dataset', fontsize=18)
-        plt.savefig(f'{IMG_DIR}/plot_model_combined.png')
+        plt.savefig(f'{IMG_DIR}/plot_model_combined{sufx}.png')
     else:
         plt.title(rf'$z_{{\rm ref}}$: {z_denominator[0]}, {z_min_fit:.2f} to {z_max_fit:.2f}', fontsize=18)
-        plt.savefig(f'{IMG_DIR}/plot_model_{sn_dataset_file_name.removesuffix('.txt')}.png')
+        plt.savefig(f'{IMG_DIR}/plot_model_{sn_dataset_file_name.removesuffix('.txt')}{sufx}.png')
 
 if __name__ == '__main__':
     main()
