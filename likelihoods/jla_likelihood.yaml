@@ -1,0 +1,55 @@
+# Default settings for JLA custom supernova sample (joint SNLS/SDSS SN Ia data)
+
+# Path to the data: where the sn_data has been cloned
+path: '/Users/physicistsouravdas/Public/Dev/Grad_school_project2/eth/cobaya_packages/data/sn_data'
+# .dataset file with settings
+dataset_file: JLA/jla.dataset
+# Overriding of .dataset parameters
+dataset_params:
+  # field: value
+# Names of alpha and beta parameters if used and varied
+alpha_beta_names: ['alpha_jla', 'beta_jla']
+# Use absolute magnitude
+use_abs_mag: False
+# Aliases for automatic covariance matrix
+aliases: [JLA]
+# Speed in evaluations/second
+speed: 20
+
+params:
+  a_sn:
+    prior:
+      min: -15
+      max: -5
+  b_sn:
+    prior:
+      min: 15
+      max: 25
+  zref_sn: 0.5
+
+  alpha_jla:
+    prior:
+      min: 0.01
+      max: 2
+    ref:
+      dist: norm
+      loc: 0.14
+      scale: 0.005
+    proposal: 0.005
+    latex: \alpha_\mathrm{JLA}
+  beta_jla:
+    prior:
+      min: 0.9
+      max: 4.6
+    ref:
+      dist: norm
+      loc: 3.1
+      scale: 0.05
+    proposal: 0.05
+    latex: \beta_\mathrm{JLA}
+  z_min: 0
+  z_max: +.inf
+  estimated_scriptm:
+    latex: \mathcal{M}
+    derived: True
+  
