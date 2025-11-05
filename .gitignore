@@ -12,3 +12,7 @@ plots/
 
 # Virtual environment
 .venv
+
+# vim swap files
+**/*.swp
+
