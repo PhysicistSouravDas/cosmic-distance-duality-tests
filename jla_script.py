@@ -10,6 +10,8 @@ import pandas as pd
 from astropy.cosmology import FlatLambdaCDM
 from astropy.io import ascii
 import sys
+import argparse
+import os
 
 sn_data = np.genfromtxt(
     '/Users/physicistsouravdas/Public/Dev/Grad_school_project2/eth/cobaya_packages/data/sn_data/JLA/jla_lcparams.txt'
@@ -55,8 +57,8 @@ def plot_residual(z, percentile_arr, color_list, img_path, best_fit=True, plt_ti
 def plot_mu(z, percentile_arr, mu_fid, color_list, img_path, best_fit=True, plt_title='', plt_show=False):
     plt.fill_between(z, percentile_arr[1] + mu_fid, percentile_arr[3] + mu_fid, color=color_list[0], label=r'$1\sigma$')
     plt.fill_between(z, percentile_arr[0] + mu_fid, percentile_arr[4] + mu_fid, color=color_list[1], label=r'$2\sigma$', alpha=0.5)
-    if best_fit: plt.plot(z_arr, percentile_arr[2] + mu_fid)
-    plt.xlabel('z')
+    if best_fit: plt.plot(z, percentile_arr[2] + mu_fid)
+    plt.xlabel(r'$z$')
     plt.ylabel(r'$\mu$')
     if plt.title: plt.title(plt_title)
     plt.legend()
@@ -95,7 +97,7 @@ if __name__ == '__main__':
         z_arr, 
         percentile_arr, 
         color_list=['#fcba03', '#fc4103'], 
-        img_path=f'images/res_{config_file}_{zmin:.2f}_{zmax:.2f}.png',
+        img_path=f'production_plots/res_{config_file}_{zmin:.2f}_{zmax:.2f}.png',
         plt_title=rf'$\Omega_{{m}}=0.3$, $H_{{0}}=100$, zref={zref}',
         plt_show=True
         )
