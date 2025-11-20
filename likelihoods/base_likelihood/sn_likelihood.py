@@ -1,6 +1,5 @@
-"""
+""" 
 Custom likelihood for supernovae
-
 Inspired from cobaya.likelihoods.base_classes.sn
 https://github.com/CobayaSampler/cobaya/blob/master/cobaya/likelihoods/base_classes/sn.py
 
@@ -21,7 +20,7 @@ from cobaya.log import LoggedError
 from cobaya.likelihoods.base_classes import DataSetLikelihood
 
 _twopi = 2 * np.pi
-_H0 = 70 # km/s/Mpc
+_H0 = 100 # km/s/Mpc
 _Om0 = 0.3
 
 class SN_Likelihood(DataSetLikelihood):
@@ -266,6 +265,9 @@ class SN_Likelihood(DataSetLikelihood):
         # and then slicing everything accordingly
         low_indx, hi_indx = self.find_indices(zmin, zmax)
         print('indices', low_indx, hi_indx)
+        print(f"No. of SNe in range: {hi_indx - low_indx + 1}")
+        # print(f"z range in data: [{self.zcmb[530]}, {self.zcmb[734]}]")
+        print(f"Requested range: [{zmin}, {zmax}]")
         # trim everything now
         self.zcmb = self.zcmb[low_indx : hi_indx+1]
         self.zhel = self.zhel[low_indx : hi_indx+1]
@@ -422,6 +424,15 @@ class SN_Likelihood(DataSetLikelihood):
                 chi2 = amarg_A + np.log(amarg_E / _twopi)
             else:
                 chi2 = amarg_A + np.log(amarg_E / _twopi) - amarg_B ** 2 / amarg_E
+
+        # RIGHT BEFORE RETURN
+        print(f"=== CHI² COMPONENTS ===")
+        print(f"amarg_A = {amarg_A:.6f}")
+        print(f"amarg_B = {amarg_B:.6f}")
+        print(f"amarg_E = {amarg_E:.6f}")
+        print(f"chi2 = {chi2:.6f}")
+        print(f"logp = {-chi2/2:.6f}")
+        # input("alpha_beta_logp will return")
         return - chi2 / 2
 
     # calc_fid_model = True  # flag to compute fiducial model
@@ -507,6 +518,17 @@ class SN_Likelihood(DataSetLikelihood):
             # self.compute_mu_fid([0.3, 8e-5, 0.7, 70], z_min, z_max, self.nsn)
             # self.compute_mu_fid([0.18058395, 8e-5, 0.53096642, 70], z_min, z_max, self.nsn)
             self.compute_mu_fid_astropy(_H0, _Om0, z_min, z_max, self.nsn)
+
+            # NEW DEBUG STATEMENTS
+            print(f"=== AFTER FILTERING ===")
+            print(f"nsn = {self.nsn}")
+            print(f"zcmb range: [{self.zcmb.min():.6f}, {self.zcmb.max():.6f}]")
+            print(f"mag range: [{self.mag.min():.6f}, {self.mag.max():.6f}]")
+            print(f"mu_fid range: [{self.mu_fid.min():.6f}, {self.mu_fid.max():.6f}]")
+            print(f"Covariance matrix shape: {self.invcov.shape if hasattr(self, 'invcov') else 'Not computed'}")
+            for key, cov in self.covs.items():
+                print(f"  covs['{key}'].shape = {cov.shape}")
+            # input("Press enter")
         # input() # debug statement waiting for enter key
         # if args: return None
         # print('z_bin', params_values.get('z_bin'))  # debug
