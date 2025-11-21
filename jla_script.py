@@ -1,15 +1,29 @@
 """
-Example run:
-`python3 jla_script.py config11_chains 0.41 0.80`
-`python3 jla_script.py config13_chains 0.60 1.03`
+Functions to compute percentiles, extract colnames from cobaya chains,
+plot distance modulus (mu) and the residuals.
+
+This script can be run as follows to plot residuals/distance modulus::
+
+    python3 jla_script.py --chain-dir ../config14_chains --zmin 0.41
+        --zmax 1.03 --outdir production_plots --show
+
+Plot saved at production_plots/res_config14_chains_0.41_1.03.png
+
+The legacy (old) way to run is like following::
+
+    python3 jla_script.py config11_chains 0.41 0.80
+    python3 jla_script.py config13_chains 0.60 1.03
+
+Author: Sourav Das
 """
+# TODO: use logging to log some values, like H0 used, etc
+# TODO: use some text file to render the sn paths instead of hardcoded paths
 
 import numpy as np
 import matplotlib.pyplot as plt
 import pandas as pd
 from astropy.cosmology import FlatLambdaCDM
 from astropy.io import ascii
-import sys
 import argparse
 import os
 
@@ -45,8 +59,8 @@ def make_percentile(curves, quantiles=[2.5, 16, 50, 84, 97.5], weights=None):
 def plot_residual(z, percentile_arr, color_list, img_path, best_fit=True, plt_title='', plt_show=False):
     plt.fill_between(z, percentile_arr[1], percentile_arr[3], color=color_list[0], label=r'$1\sigma$')
     plt.fill_between(z, percentile_arr[0], percentile_arr[4], color=color_list[1], label=r'$2\sigma$', alpha=0.5)
-    if best_fit: plt.plot(z_arr, percentile_arr[2])
-    plt.xlabel('z')
+    if best_fit: plt.plot(z, percentile_arr[2])
+    plt.xlabel(r'$z$')
     plt.ylabel(r'$\mu - \mu_{\rm fid}$')
     if plt.title: plt.title(plt_title)
     plt.legend()
@@ -68,15 +82,43 @@ def plot_mu(z, percentile_arr, mu_fid, color_list, img_path, best_fit=True, plt_
 # plt.errorbar(z_arr, m_arr, dm_arr, fmt='.')
 # plt.show()
 
+def parse_arguments():
+    """
+    Parse args using argparse.ArgumentParser
+
+    Returns ArgumentParser object
+    """
+    parser = argparse.ArgumentParser(description="Plot chain percentiles for SN fits")
+    parser.add_argument(
+        "--chain-dir", dest="chain_dir", required=True,
+        help="path to chain directory (e.g, config14_chains)"
+    )
+    parser.add_argument("--zmin", type=float, required=True, help="min z for this chain")
+    parser.add_argument("--zmax", type=float, required=True, help="max z for this chain")
+    parser.add_argument("--outdir", default="production_plots", help="output dir to save plots")
+    parser.add_argument("--show", action="store_true", help="shw plots interactively")
+
+    return parser.parse_args()
+
+
 if __name__ == '__main__':
     # config11: z=0.41 to 0.80 (zref=0.605)
     # config13: z=0.60 to 1.03 (zref=0.815)
     # command line args
-    config_file = sys.argv[1]
-    zmin = float(sys.argv[2])
-    zmax = float(sys.argv[3])
+    args = parse_arguments()
+    config_file = args.chain_dir
+    zmin = args.zmin
+    zmax = args.zmax
+    outdir = args.outdir
+    show_plots = args.show
 
-    chain_path = f'../{config_file}/1.txt'             
+    # params
+    _H0 = 100   # km/s/Mpc
+    _Om0 = 0.3  # matter density
+
+    os.makedirs(outdir, exist_ok=True)
+
+    chain_path = f'{config_file}/1.txt'
     colnames = col_extract(chain_path)
     chain_data = pd.read_csv(chain_path, sep=r'\s+', comment='#', names=colnames)
     a_sn = chain_data['a_sn'].to_numpy()
@@ -92,37 +134,32 @@ if __name__ == '__main__':
         curves[ii] = quadratic(z_arr, a_sn[ii], b_sn[ii], zref)
 
     percentile_arr = make_percentile(curves, weights=wts)
-    plt.figure(figsize=(9, 7), dpi=150)  # custom figure size
+    # plt.figure(figsize=(9, 7), dpi=150)  # custom figure size
+    plt.figure(dpi=300)  # custom figure size
     plot_residual(
-        z_arr, 
-        percentile_arr, 
-        color_list=['#fcba03', '#fc4103'], 
-        img_path=f'production_plots/res_{config_file}_{zmin:.2f}_{zmax:.2f}.png',
-        plt_title=rf'$\Omega_{{m}}=0.3$, $H_{{0}}=100$, zref={zref}',
-        plt_show=True
-        )
+        z_arr,
+        percentile_arr,
+        color_list=['#fcba03', '#fc4103'],
+        img_path=f'{outdir}/res_{os.path.basename(config_file)}_{zmin:.2f}_{zmax:.2f}.png',
+        plt_title=rf'$\Omega_{{m}}={_Om0}$, $H_{{0}}={_H0}$ km s$^{{-1}}$ Mpc$^{{-1}}$, $z_{{\rm ref}}=${zref}',
+        plt_show=show_plots
+    )
 
-    # # model universe
-    # mu_fid = 25. + 5.*np.log10(FlatLambdaCDM(100, 0.3).luminosity_distance(z_arr).value)
+    # model universe
+    mu_fid = 25. + 5.*np.log10(FlatLambdaCDM(_H0, _Om0).luminosity_distance(z_arr).value)
 
-    # plot_mu(
-    #     z_arr, 
-    #     percentile_arr,
-    #     mu_fid=mu_fid, 
-    #     color_list=['#fcba03', '#fc4103'], 
-    #     img_path=f'images/mu_{config_file}_{zmin:.2f}_{zmax:.2f}.png',
-    #     plt_title=r'$\Omega_{m}=0.3$, $H_{0}=100$',
-    #     plt_show=True
-    #     )
+    plt.figure(dpi=300) 
+    plot_mu(
+        z_arr,
+        percentile_arr,
+        mu_fid=mu_fid,
+        color_list=['#fcba03', '#fc4103'],
+        img_path=f'{outdir}/mu_{os.path.basename(config_file)}_{zmin:.2f}_{zmax:.2f}.png',
+        plt_title=rf'$\Omega_{{m}}={_Om0}$, $H_{{0}}={_H0}$ km s$^{{-1}}$ Mpc$^{{-1}}$, $z_{{\rm ref}}=${zref}',
+        plt_show=show_plots
+    )
 
+    # legacy code to plot each sample of the chain
     # for i in range(len(a_sn)):
-    # plt.fill_between(z_arr, percentile_arr[0], percentile_arr[4], color='#fc4103')
-    # plt.fill_between(z_arr, percentile_arr[1], percentile_arr[3], color='#fcba03')
-    # plt.plot(z_arr, percentile_arr[2])
-        # plt.plot(z_arr, quadratic(z_arr, a_sn[i], b_sn[i], zref))
-
-    # plt.savefig(f'images/res_{config_file}_{zmin:.2f}_{zmax:.2f}.png')
-    # plt.show()
-
-
+      # plt.plot(z_arr, quadratic(z_arr, a_sn[i], b_sn[i], zref))
 
