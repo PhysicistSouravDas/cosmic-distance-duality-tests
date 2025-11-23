@@ -4,8 +4,8 @@ plot distance modulus (mu) and the residuals.
 
 This script can be run as follows to plot residuals/distance modulus::
 
-    python3 jla_script.py --chain-dir ../config14_chains --zmin 0.41
-        --zmax 1.03 --outdir production_plots --show
+    python3 jla_script.py --chain-dir ../config14_chains --sn-dataset JLA
+        --zmin 0.41 --zmax 1.03 --outdir production_plots --show
 
 Plot saved at production_plots/res_config14_chains_0.41_1.03.png
 
@@ -17,23 +17,15 @@ The legacy (old) way to run is like following::
 Author: Sourav Das
 """
 # TODO: use logging to log some values, like H0 used, etc
-# TODO: use some text file to render the sn paths instead of hardcoded paths
 
 import numpy as np
 import matplotlib.pyplot as plt
 import pandas as pd
 from astropy.cosmology import FlatLambdaCDM
-from astropy.io import ascii
 import argparse
 import os
+import yaml
 
-sn_data = np.genfromtxt(
-    '/Users/physicistsouravdas/Public/Dev/Grad_school_project2/eth/cobaya_packages/data/sn_data/JLA/jla_lcparams.txt'
-)
-
-z_arr = sn_data[:, 1]
-m_arr = sn_data[:, 4]
-dm_arr = sn_data[:, 5]
 
 def col_extract(fname):
     """
@@ -93,6 +85,7 @@ def parse_arguments():
         "--chain-dir", dest="chain_dir", required=True,
         help="path to chain directory (e.g, config14_chains)"
     )
+    parser.add_argument("--sn-dataset", required=True, help="SN dataset e.g, JLA")
     parser.add_argument("--zmin", type=float, required=True, help="min z for this chain")
     parser.add_argument("--zmax", type=float, required=True, help="max z for this chain")
     parser.add_argument("--outdir", default="production_plots", help="output dir to save plots")
@@ -107,10 +100,22 @@ if __name__ == '__main__':
     # command line args
     args = parse_arguments()
     config_file = args.chain_dir
+    sn_dataset = args.sn_dataset
     zmin = args.zmin
     zmax = args.zmax
     outdir = args.outdir
     show_plots = args.show
+
+    with open('config/sn_paths.yaml', 'r') as f:
+        # taking corresponding SN data path from YAML file
+        config = yaml.safe_load(f)
+
+    sn_path = os.path.join(config['base_path'], config['datasets'][dataset_name]['file'])
+    sn_data = np.genfromtxt(sn_path)
+
+    z_arr = sn_data[:, 1]
+    m_arr = sn_data[:, 4]
+    dm_arr = sn_data[:, 5]
 
     # params
     _H0 = 100   # km/s/Mpc

@@ -1,0 +1,12 @@
+# sn_paths
+base_path: '/Users/physicistsouravdas/Public/Dev/Grad_school_project2/eth/cobaya_packages/data/sn_data'
+
+datasets:
+  JLA:
+    file: "JLA/jla_lcparams.txt"
+    z_col: 1
+    m_col: 4
+    dm_col: 5
+
+# add same for Pantheon, DESY5, Union3, PantheonPlus
+
