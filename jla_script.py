@@ -30,6 +30,7 @@ from astropy.cosmology import FlatLambdaCDM
 import argparse
 import os
 import yaml
+import logging
 
 
 def col_extract(fname):
@@ -103,7 +104,7 @@ if __name__ == '__main__':
     # logging config
     logging.basicConfig(
         level=logging.INFO,
-        format='[%(levelname)s] %(message)s'm
+        format='[%(levelname)s] %(message)s',
     )
     logger = logging.getLogger(__name__)
     # Suppress Matplotlib INFO logs
@@ -124,7 +125,7 @@ if __name__ == '__main__':
         # taking corresponding SN data path from YAML file
         config = yaml.safe_load(f)
 
-    sn_path = os.path.join(config['base_path'], config['datasets'][dataset_name]['file'])
+    sn_path = os.path.join(config['base_path'], config['datasets'][sn_dataset]['file'])
     sn_data = np.genfromtxt(sn_path)
 
     z_arr = sn_data[:, 1]
@@ -188,6 +189,9 @@ if __name__ == '__main__':
         plt_title=rf'$\Omega_{{m}}={_Om0}$, $H_{{0}}={_H0}$ km s$^{{-1}}$ Mpc$^{{-1}}$, $z_{{\rm ref}}=${zref}',
         plt_show=show_plots
     )
+
+    logger.info(f"Residual plot saved to {outdir}/res_{os.path.basename(config_file)}_{zmin:.2f}_{zmax:.2f}.png")
+    logger.info(f"Distance modulus plot saved to {outdir}/mu_{os.path.basename(config_file)}_{zmin:.2f}_{zmax:.2f}.png")
 
     # legacy code to plot each sample of the chain
     # for i in range(len(a_sn)):
