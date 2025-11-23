@@ -9,6 +9,12 @@ This script can be run as follows to plot residuals/distance modulus::
 
 Plot saved at production_plots/res_config14_chains_0.41_1.03.png
 
+The acceptable options for --sn-dataset are among the following:
+    - JLA
+    - Pantheon
+    - PantheonPlus
+    - DESY5
+
 The legacy (old) way to run is like following::
 
     python3 jla_script.py config11_chains 0.41 0.80
@@ -16,7 +22,6 @@ The legacy (old) way to run is like following::
 
 Author: Sourav Das
 """
-# TODO: use logging to log some values, like H0 used, etc
 
 import numpy as np
 import matplotlib.pyplot as plt
@@ -95,6 +100,15 @@ def parse_arguments():
 
 
 if __name__ == '__main__':
+    # logging config
+    logging.basicConfig(
+        level=logging.INFO,
+        format='[%(levelname)s] %(message)s'm
+    )
+    logger = logging.getLogger(__name__)
+    # Suppress Matplotlib INFO logs
+    logging.getLogger('matplotlib').setLevel(logging.WARNING)
+
     # config11: z=0.41 to 0.80 (zref=0.605)
     # config13: z=0.60 to 1.03 (zref=0.815)
     # command line args
@@ -134,6 +148,17 @@ if __name__ == '__main__':
     z_arr = np.linspace(zmin, zmax)
 
     curves = np.zeros((a_sn.size, z_arr.size))
+
+    # some logging for diagnostics
+    logger.info(f"H0: {_H0} km/s/Mpc")
+    logger.info(f"Om0: {_Om0}")
+    logger.info(f"SN Dataset: {sn_dataset}; from {sn_path}")
+    logger.info(f"z_ref: {zref}")
+    logger.info(f"Chain read: {chain_path}")
+    # debugging not yet implemented
+    logger.debug(f"z_arr: {z_arr}")
+    logger.debug(f"m_arr: {m_arr}")
+    logger.debug(f"dm_arr: {dm_arr}")
 
     for ii in range(a_sn.size):
         curves[ii] = quadratic(z_arr, a_sn[ii], b_sn[ii], zref)
