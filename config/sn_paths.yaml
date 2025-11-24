@@ -7,6 +7,13 @@ datasets:
     z_col: 1
     m_col: 4
     dm_col: 5
+  Pantheon:
+    file: "Pantheon/lcparam_full_long_zhel.txt"
+    z_col: 1  # zcmb
+    m_col: 4
+    dm_col: 5
+  PantheonPlus:
+    file: "PantheonPlus/Pantheon+SH0ES.dat"
 
 # add same for Pantheon, DESY5, Union3, PantheonPlus
 
