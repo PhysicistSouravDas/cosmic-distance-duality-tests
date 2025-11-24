@@ -99,7 +99,7 @@ def main():
     bao_cov = np.loadtxt(BAO_COV_PATH)
 
     bao_data_df = pd.read_csv(
-        BAO_DATA_PATH, sep=' ', header=None, comment='#', 
+        BAO_DATA_PATH, sep=' ', header=None, comment='#',
         usecols=([0, 1, 2]), names=(['z_red', 'dist', 'disttype'])
     )
 
@@ -129,7 +129,7 @@ def main():
     logger.info(f"zmin, zmax, zref(passed/derived): {zmin}, {zmax}, {zref}")
     logger.info(f"Taking ratio w.r.t z_{FIXED_INDX}={zbao[FIXED_INDX]}")
 
-    chain_path = f'{config_file}/1.txt'             
+    chain_path = f'{config_file}/1.txt'
     colnames = col_extract(chain_path)
     chain_data = pd.read_csv(chain_path, sep=r'\s+', comment='#', names=colnames)
     a_sn = chain_data['a_sn'].to_numpy()
@@ -166,7 +166,7 @@ def main():
     logger.info(f"{dA_ratios} # dA_ratios")
     logger.info(f"{dA_ratios_err} # dA_ratios_err")
     logger.info(f"{dA_ratios_model} # dA_ratios_model")
-    
+
     # Writing data to a file
     # Create code to save the file in a directory, e.g: ./data/
     DATA_SAVE_PATH = args.outdir
@@ -175,7 +175,7 @@ def main():
     data_header = 'z_numerator z_denominator dL_ratio dL_ratio_err dL_ratio_model'
     # For corresponding BAO ratios
     data_header_bao = 'z_numerator z_denominator dA_ratio dA_ratio_err dA_ratio_model'
-    
+
     z_numerator = zbao[zbao != zbao[FIXED_INDX]]
     z_denom = 0.0*z_numerator
     z_denom[:] = zbao[FIXED_INDX]
@@ -183,7 +183,7 @@ def main():
     os.makedirs(DATA_SAVE_PATH, exist_ok=True)
 
     data_to_save = np.column_stack((
-        z_numerator, z_denom, dL_ratios, dL_ratios_err, dL_ratios_model 
+        z_numerator, z_denom, dL_ratios, dL_ratios_err, dL_ratios_model
         ))
     bao_data_to_save = np.column_stack((
         z_numerator, z_denom, dA_ratios, dA_ratios_err, dA_ratios_model
@@ -193,7 +193,7 @@ def main():
         comments='# ',
         )
     np.savetxt(
-        f'{DATA_SAVE_PATH}/BAO_{DATA_SAVE_FILE}', 
+        f'{DATA_SAVE_PATH}/BAO_{DATA_SAVE_FILE}',
         bao_data_to_save, header=data_header_bao,
         comments='# ',
         )
@@ -202,5 +202,4 @@ def main():
 
 if __name__ == "__main__":
     main()
-
 
