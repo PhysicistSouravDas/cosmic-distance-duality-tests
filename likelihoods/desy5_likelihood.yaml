@@ -1,0 +1,34 @@
+# Settings for the DESY5 SN Ia analysis.
+
+# Path to the data: where the sn_data has been cloned
+path: '/Users/physicistsouravdas/Public/Dev/Grad_school_project2/eth/cobaya_packages/data/sn_data'
+# .dataset file with settings
+dataset_file: DESY5/config.dataset
+# Overriding of .dataset parameters
+dataset_params:
+  # field: value
+# Aliases for automatic covariance matrix
+aliases: [DESY5]
+# Use absolute magnitude
+use_abs_mag: False
+# Speed in evaluations/second
+speed: 100
+
+params:
+  a_sn:
+    prior:
+      min: -15
+      max: -5
+
+  b_sn:
+    prior:
+      min: 15
+      max: 25
+
+  zref_sn: 0.5
+  z_min: 0
+  z_max: +.inf
+  estimated_scriptm:
+    latex: \mathcal{M}
+    derived: True
+
