@@ -14,6 +14,8 @@ datasets:
     dm_col: 5
   PantheonPlus:
     file: "PantheonPlus/Pantheon+SH0ES.dat"
+  Union3:
+    file: "Union3/lcparam_full.txt"
 
 # add same for Pantheon, DESY5, Union3, PantheonPlus
 
