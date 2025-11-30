@@ -3,7 +3,7 @@
 # Path to the data
 path: '/Users/physicistsouravdas/Public/Dev/Grad_school_project2/eth/cobaya_packages/data/sn_data'
 # .dataset file with settings
-dataset_file: PantheonPlus/Pantheon+SH0ES.dataset
+dataset_file: PantheonPlus/config.dataset
 # Overriding of .dataset parameters
 dataset_params:
   # field: value
