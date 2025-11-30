@@ -1,4 +1,4 @@
-""" 
+"""
 Custom likelihood for supernovae
 Inspired from cobaya.likelihoods.base_classes.sn
 https://github.com/CobayaSampler/cobaya/blob/master/cobaya/likelihoods/base_classes/sn.py

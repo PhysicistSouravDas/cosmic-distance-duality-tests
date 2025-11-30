@@ -5,12 +5,12 @@ Saves the ratio of ratios in --outdir
 Usage::
 
     python3 compute_ratio_jla.py --chain-dir CHAIN_DIR --zmin ZMIN --zmax ZMAX [--zref ZREF]
-        --sn-dataset SN_DATASET [--outdir OUTDIR] [--fixed-idx FIXED_IDX]
+        --sn-dataset SN_DATASET [--outdir OUTDIR] [--fixed-idx FIXED_IDX] [--h0 H0]
 
 Example::
 
     python3 compute_ratio_jla.py --chain-dir config14_chain --zmin 0.41 --zmax 1.03
-        --sn-dataset JLA --outdir data2
+        --sn-dataset JLA --outdir data2 --h0 70
 
 The legacy (old) way to run is like following::
 
@@ -43,6 +43,41 @@ def mu2DL(mu, in_Mpc=True):
     if in_Mpc: return 10**((mu - 25.)/5.)
     return 10**((mu + 5.)/5.)
 
+def load_sn_data(file_path, dataset_name):
+    """
+    Load SNe data based on dataset format.
+    Works for JLA, Pantheon, PantheonPlus, Union3 and DESY5.
+    Returns: z_arr, m_arr, dm_arr
+    Note that for DESY5, m_arr and dm_arr are for mu.
+    """
+    if dataset_name in ['JLA', 'Pantheon', 'Union3']:
+        # Standard text format: z, ..., m, dm, ...
+        data = np.genfromtxt(file_path)
+        z_arr = data[:, 1]
+        m_arr = data[:, 4]
+        dm_arr = data[:, 5]
+
+    elif dataset_name == 'DESY5':
+        # CSV format: zcmb, mu, muerr_final
+        df = pd.read_csv(file_path, sep=',')
+        df.columns = df.columns.str.lower()
+        z_arr = df['zcmb'].values
+        m_arr = df['mu'].values
+        dm_arr = df['muerr_final'].values
+
+    elif dataset_name == 'PantheonPlus':
+        # Header-based text: zhd, m_b_corr, m_b_corr_err_diag
+        df = pd.read_csv(file_path, sep=r'\s+', comment='#')
+        df.columns = df.columns.str.lower()
+        z_arr = df['zhd'].values
+        m_arr = df['m_b_corr'].values
+        dm_arr = df['m_b_corr_err_diag'].values
+
+    else:
+        raise ValueError(f"Unknown data format for dataset: {dataset_name}")
+
+    return z_arr, m_arr, dm_arr
+
 def extract_dataset_name(sn_dataset_path: str) -> str:
     """
     Method to find which SN dataset from the dataset path.
@@ -63,6 +98,7 @@ def parse_arguments():
     parser.add_argument("--sn-dataset", required=True, help="SN dataset name (e.g, JLA)")
     parser.add_argument("--outdir", default="data2", help="Output directory for ratio files")
     parser.add_argument("--fixed-idx", type=int, default=1, help="Index for fixed redshift of ratio")
+    parser.add_argument("--h0", type=float, default=100.0, help="H0 for fiducial model (default: 100)")
 
     return parser.parse_args()
 
@@ -84,11 +120,8 @@ def main():
 
     # Reading sn data
     sn_data_file = os.path.join(config['base_path'], config['datasets'][args.sn_dataset]['file'])
-    sn_data = np.genfromtxt(sn_data_file)
+    z_arr, m_arr, dm_arr = load_sn_data(sn_data_file, args.sn_dataset)
 
-    z_arr = sn_data[:, 1]
-    m_arr = sn_data[:, 4]
-    dm_arr = sn_data[:, 5]
     FIXED_INDX = args.fixed_idx  # indx wrt take ratio
 
     # the bao path can too be moved to config.yaml kind of file later
@@ -128,6 +161,7 @@ def main():
     logger.info(f"Chain read at: {config_file}/1.txt")
     logger.info(f"zmin, zmax, zref(passed/derived): {zmin}, {zmax}, {zref}")
     logger.info(f"Taking ratio w.r.t z_{FIXED_INDX}={zbao[FIXED_INDX]}")
+    logger.info(f"Using H0 = {args.h0} km/s/Mpc")
 
     chain_path = f'{config_file}/1.txt'
     colnames = col_extract(chain_path)
@@ -145,7 +179,7 @@ def main():
 
     percentile_arr = make_percentile(curves, weights=wts)
 
-    mu_fid = 25. + 5.*np.log10(FlatLambdaCDM(100, 0.3).luminosity_distance(zbao).value)
+    mu_fid = 25. + 5.*np.log10(FlatLambdaCDM(args.h0, 0.3).luminosity_distance(zbao).value)
 
     # Adding back fiducial cosmology to the residual
     mu = percentile_arr[2] + mu_fid
