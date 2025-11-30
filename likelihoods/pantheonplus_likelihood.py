@@ -73,7 +73,9 @@ class PantheonPlus_Likelihood(SN_Likelihood):
 
     def configure(self):
         self._apply_mask(zmask=self.zcmb > 0.01)
-        self.pre_vars = 0.  # diagonal component
+        # self.pre_vars = 0.  # diagonal component
+        # Must be an array to survive filter_arr slicing/sorting
+        self.pre_vars = np.zeros(len(self.zcmb)) # added after f20c9df commit
 
     def _read_cols(self, data_file, file_cols, sep=None):
         self.log.debug('Reading %s' % data_file)
@@ -98,9 +100,24 @@ class PantheonPlus_Likelihood(SN_Likelihood):
         self.log.debug('Number of SN read: %s ' % self.nsn)
 
     def _read_data_file(self, data_file):
-        file_cols = ['m_b_corr', 'zhd', 'zhel']
-        self.cols = ['mag', 'zcmb', 'zhel']
+        # Added m_b_corr_err_diag mapping to mag_err
+        # since this is used in filter_arr in base likelihood
+        # but this is redundant since covs are used
+        # added after f20c9df commit
+        file_cols = ['m_b_corr', 'zhd', 'zhel', 'm_b_corr_err_diag']
+        self.cols = ['mag', 'zcmb', 'zhel', 'mag_err']
         self._read_cols(data_file, file_cols)
+
+    def inverse_covariance_matrix(self, *args, **kwargs):
+        """
+        Override base method to ensure absolute magnitude marginalization
+        is re-applied whenever the matrix is re-computed (e.g, after slicing).
+        Added after commit f20c9df
+        """
+        super().inverse_covariance_matrix(*args, **kwargs)
+        if not self.use_abs_mag:
+            self._marginalize_abs_mag()
+        return self.invcov
 
     def _marginalize_abs_mag(self):
         deriv = np.ones_like(self.mag)[:, None]
