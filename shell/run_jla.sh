@@ -24,7 +24,7 @@ echo ""
 
 # Step 2: Compute ratios
 echo "[Step 2/4] Computing distance ratios..."
-python3 compute_ratio_jla.py --chain-dir $CHAIN_DIR --zmin $ZMIN --zmax $ZMAX \
+python3 compute_ratio.py --chain-dir $CHAIN_DIR --zmin $ZMIN --zmax $ZMAX \
     --sn-dataset $SN --outdir $DATADIR
 echo "Step 2 complete"
 echo ""

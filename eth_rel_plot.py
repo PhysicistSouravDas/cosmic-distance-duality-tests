@@ -1,5 +1,5 @@
 """
-Script to plot the ratios with redshift. Uses data from `compute_ratio_jla.py`
+Script to plot the ratios with redshift. Uses data from `compute_ratio.py`
 This script also does combined ratio plot for multiple SNe.
 The functioning of `eth_rel_plot_combined.py` is merged into this script.
 

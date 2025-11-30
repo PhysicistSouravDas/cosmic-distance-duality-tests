@@ -4,21 +4,21 @@ Saves the ratio of ratios in --outdir
 
 Usage::
 
-    python3 compute_ratio_jla.py --chain-dir CHAIN_DIR --zmin ZMIN --zmax ZMAX [--zref ZREF]
+    python3 compute_ratio.py --chain-dir CHAIN_DIR --zmin ZMIN --zmax ZMAX [--zref ZREF]
         --sn-dataset SN_DATASET [--outdir OUTDIR] [--fixed-idx FIXED_IDX] [--h0 H0]
 
 Example::
 
-    python3 compute_ratio_jla.py --chain-dir config14_chain --zmin 0.41 --zmax 1.03
+    python3 compute_ratio.py --chain-dir config14_chain --zmin 0.41 --zmax 1.03
         --sn-dataset JLA --outdir data2 --h0 70
 
 The legacy (old) way to run is like following::
 
-    python3 compute_ratio_jla.py <config_file_name> <zmin> <zmax> <zref(optional)>
+    python3 compute_ratio.py <config_file_name> <zmin> <zmax> <zref(optional)>
 
 e.g::
 
-    python3 compute_ratio_jla.py ../config14_chains/ 0.41 1.03
+    python3 compute_ratio.py ../config14_chains/ 0.41 1.03
 
 Author: Sourav Das
 
