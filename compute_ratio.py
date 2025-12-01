@@ -36,47 +36,12 @@ from astropy.cosmology import FlatLambdaCDM
 import logging
 
 from dist_ratio_calc import compute_ratio_pairs
-from jla_script import make_percentile, quadratic, col_extract
+from jla_script import make_percentile, quadratic, col_extract, load_sn_data
 
 
 def mu2DL(mu, in_Mpc=True):
     if in_Mpc: return 10**((mu - 25.)/5.)
     return 10**((mu + 5.)/5.)
-
-def load_sn_data(file_path, dataset_name):
-    """
-    Load SNe data based on dataset format.
-    Works for JLA, Pantheon, PantheonPlus, Union3 and DESY5.
-    Returns: z_arr, m_arr, dm_arr
-    Note that for DESY5, m_arr and dm_arr are for mu.
-    """
-    if dataset_name in ['JLA', 'Pantheon', 'Union3']:
-        # Standard text format: z, ..., m, dm, ...
-        data = np.genfromtxt(file_path)
-        z_arr = data[:, 1]
-        m_arr = data[:, 4]
-        dm_arr = data[:, 5]
-
-    elif dataset_name == 'DESY5':
-        # CSV format: zcmb, mu, muerr_final
-        df = pd.read_csv(file_path, sep=',')
-        df.columns = df.columns.str.lower()
-        z_arr = df['zcmb'].values
-        m_arr = df['mu'].values
-        dm_arr = df['muerr_final'].values
-
-    elif dataset_name == 'PantheonPlus':
-        # Header-based text: zhd, m_b_corr, m_b_corr_err_diag
-        df = pd.read_csv(file_path, sep=r'\s+', comment='#')
-        df.columns = df.columns.str.lower()
-        z_arr = df['zhd'].values
-        m_arr = df['m_b_corr'].values
-        dm_arr = df['m_b_corr_err_diag'].values
-
-    else:
-        raise ValueError(f"Unknown data format for dataset: {dataset_name}")
-
-    return z_arr, m_arr, dm_arr
 
 def extract_dataset_name(sn_dataset_path: str) -> str:
     """

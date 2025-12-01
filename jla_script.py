@@ -43,6 +43,41 @@ def col_extract(fname):
     line = line.split()[1:]
     return line
 
+def load_sn_data(file_path, dataset_name):
+    """
+    Load SNe data based on dataset format.
+    Works for JLA, Pantheon, PantheonPlus, Union3 and DESY5.
+    Returns: z_arr, m_arr, dm_arr
+    Note that for DESY5, m_arr and dm_arr are for mu.
+    """
+    if dataset_name in ['JLA', 'Pantheon', 'Union3']:
+        # Standard text format: z, ..., m, dm, ...
+        data = np.genfromtxt(file_path)
+        z_arr = data[:, 1]
+        m_arr = data[:, 4]
+        dm_arr = data[:, 5]
+
+    elif dataset_name == 'DESY5':
+        # CSV format: zcmb, mu, muerr_final
+        df = pd.read_csv(file_path, sep=',')
+        df.columns = df.columns.str.lower()
+        z_arr = df['zcmb'].values
+        m_arr = df['mu'].values
+        dm_arr = df['muerr_final'].values
+
+    elif dataset_name == 'PantheonPlus':
+        # Header-based text: zhd, m_b_corr, m_b_corr_err_diag
+        df = pd.read_csv(file_path, sep=r'\s+', comment='#')
+        df.columns = df.columns.str.lower()
+        z_arr = df['zhd'].values
+        m_arr = df['m_b_corr'].values
+        dm_arr = df['m_b_corr_err_diag'].values
+
+    else:
+        raise ValueError(f"Unknown data format for dataset: {dataset_name}")
+
+    return z_arr, m_arr, dm_arr
+
 def quadratic(z, a, b, zref):
     return a*(z-zref)**2 + b*(z-zref)
 
@@ -95,6 +130,7 @@ def parse_arguments():
     parser.add_argument("--zmin", type=float, required=True, help="min z for this chain")
     parser.add_argument("--zmax", type=float, required=True, help="max z for this chain")
     parser.add_argument("--outdir", default="production_plots", help="output dir to save plots")
+    parser.add_argument("--h0", type=float, default=100.0, help="H0 for fiducial model (default: 100)")
     parser.add_argument("--show", action="store_true", help="shw plots interactively")
 
     return parser.parse_args()
@@ -126,14 +162,10 @@ if __name__ == '__main__':
         config = yaml.safe_load(f)
 
     sn_path = os.path.join(config['base_path'], config['datasets'][sn_dataset]['file'])
-    sn_data = np.genfromtxt(sn_path)
-
-    z_arr = sn_data[:, 1]
-    m_arr = sn_data[:, 4]
-    dm_arr = sn_data[:, 5]
+    z_arr, m_arr, dm_arr = load_sn_data(sn_path, sn_dataset)
 
     # params
-    _H0 = 100   # km/s/Mpc
+    _H0 = args.h0   # km/s/Mpc
     _Om0 = 0.3  # matter density
 
     os.makedirs(outdir, exist_ok=True)
