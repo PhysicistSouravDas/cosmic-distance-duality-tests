@@ -16,6 +16,6 @@ datasets:
     file: "PantheonPlus/Pantheon+SH0ES.dat"
   Union3:
     file: "Union3/lcparam_full.txt"
-
-# add same for Pantheon, DESY5, Union3, PantheonPlus
+  DESY5:
+    file: "DESY5/DES-SN5YR_HD.csv"
 
