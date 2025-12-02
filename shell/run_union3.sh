@@ -1,0 +1,47 @@
+#!/bin/zsh
+# Run from root directory
+
+SN="Union3"
+CHAIN_DIR="union3_041_158_0995"
+ZMIN=0.41
+ZMAX=1.58
+H0=100
+DATADIR="data2"
+PLTOUTDIR="production_plots"
+
+echo "================================================"
+echo "Starting $SN analysis pipeline"
+echo "Chain: $CHAIN_DIR"
+echo "Redshift range: z = [$ZMIN, $ZMAX]"
+echo "================================================"
+echo ""
+
+# Step 1: Plot mu and residuals
+echo "[Step 1/4] Plotting distance modulus and residuals..."
+python3 jla_script.py --chain-dir $CHAIN_DIR --sn-dataset $SN \
+    --zmin $ZMIN --zmax $ZMAX --outdir $PLTOUTDIR --h0 $H0
+echo "Step 1 complete"
+echo ""
+
+# Step 2: Compute ratios
+echo "[Step 2/4] Computing distance ratios..."
+python3 compute_ratio.py --chain-dir $CHAIN_DIR --zmin $ZMIN --zmax $ZMAX \
+    --sn-dataset $SN --outdir $DATADIR --h0 $H0
+echo "Step 2 complete"
+echo ""
+
+# Step 3: Plot ratios
+#
+echo "[Skipping Step 3/4]"
+# Step 4: 2-panel plot (mu + res)
+echo "[Step 4/4] Generating 2-panel paper plot..."
+python3 plot_2panel.py --chain-dir $CHAIN_DIR --zmin $ZMIN --zmax $ZMAX \
+    --sn-dataset $SN --outdir $PLTOUTDIR --h0 $H0
+
+echo "[Skipping Step 4/4]"
+# Step 5: compute correlation (draw DA)
+#
+echo "================================================"
+echo "Pipeline complete! Plots saved to: $PLTOUTDIR"
+echo "================================================"
+
