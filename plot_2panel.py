@@ -150,6 +150,7 @@ def main():
     band_colors = ['teal', 'steelblue', 'mediumpurple', 'seagreen', 'slategrey']
     # band_colors = ['green', 'purple', 'red']
     band_colors = ['purple', 'green', 'blue', 'fuchsia', 'cyan']
+    band_colors = ['#1f78b4', '#33a02c', '#6a3d9a', '#17becf', '#e377c2']
 
     # Helper function to plot bands on any axis
     def plot_bao_bands(ax):
@@ -163,11 +164,28 @@ def main():
             band_color = band_colors[i % len(band_colors)]
 
             # Vertical line at exact zbao
-            ax.axvline(zz, color=band_color, alpha=0.5, linestyle='-', linewidth=1.5, zorder=-5)
+            ax.axvline(zz, color=band_color, alpha=0.7, linestyle='-', linewidth=1.0, zorder=-5)
 
             # Shaded region
             z_start, z_end = zbands[zz]
-            ax.axvspan(z_start, z_end, alpha=0.15, color=band_color, ec=None, zorder=-10)
+            # ax.axvspan(z_start, z_end, alpha=0.15, color=band_color, ec=None, zorder=-10)
+
+            # Special handling for the wide QSO band (1.484) to prevent overlaps
+            if abs(zz - 1.484) <= 0.01:
+                # use hatching instead of solid fill
+                # facecolor none ensures underlying bands show through
+                ax.axvspan(
+                    z_start,
+                    z_end,
+                    facecolor='none',
+                    edgecolor=band_color,
+                    hatch='///',
+                    alpha=0.3,
+                    zorder=-4
+                )
+            else:
+                # standard solid fill for distinct bands
+                ax.axvspan(z_start, z_end, alpha=0.15, color=band_color, ec=None, zorder=-10)
 
     # Panel 1: Distance Modulus (Top)
     ax1 = axes[0]
@@ -177,9 +195,9 @@ def main():
 
     # Plot model bands (mu_fid + residual)
     ax1.fill_between(z_arr, percentile_arr[1] + mu_fid, percentile_arr[3] + mu_fid,
-                     color=color_1sigma, alpha=0.7, label=r'$1\sigma$ Model')
+                     color=color_1sigma, alpha=0.7)
     ax1.fill_between(z_arr, percentile_arr[0] + mu_fid, percentile_arr[4] + mu_fid,
-                     color=color_2sigma, alpha=0.5, label=r'$2\sigma$ Model')
+                     color=color_2sigma, alpha=0.5)
     ax1.plot(z_arr, percentile_arr[2] + mu_fid, 'k-', linewidth=1.5)
 
     # Overlay SN data points (shifted by M)
@@ -208,15 +226,15 @@ def main():
     plot_bao_bands(ax2)
 
     ax2.fill_between(z_arr, percentile_arr[1], percentile_arr[3],
-                     color=color_1sigma, alpha=0.7, label=r'$1\sigma$')
+                     color=color_1sigma, alpha=0.7, label=r'$1\sigma$ Model')
     ax2.fill_between(z_arr, percentile_arr[0], percentile_arr[4],
-                     color=color_2sigma, alpha=0.5, label=r'$2\sigma$')
+                     color=color_2sigma, alpha=0.5, label=r'$2\sigma$ Model')
     ax2.plot(z_arr, percentile_arr[2], 'k-', linewidth=1.5)
     ax2.axhline(0, color='gray', linestyle='--', linewidth=1)
 
     ax2.set_xlabel(r'$z$', fontsize=16)
     ax2.set_ylabel(r'$\mu - \mu_{\rm fid}$', fontsize=16)
-    # ax2.legend(fontsize=12, loc='upper left')
+    ax2.legend(fontsize=13, loc='upper left')
     ax2.tick_params(labelsize=13)
     # ax2.grid(alpha=0.3)
 
