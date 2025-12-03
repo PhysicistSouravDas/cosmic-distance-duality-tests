@@ -130,7 +130,7 @@ def main():
     mu_theory_at_obs = 25. + 5.*np.log10(FlatLambdaCDM(_H0, _Om0).luminosity_distance(z_obs_filtered[idx]).value)
     mu_theory_at_obs += mu_shift
     M = np.mean(m_obs_filtered[idx] - mu_theory_at_obs)
-    
+
     print(f"Calculated offset M (approx {args.sn_dataset} calibration): {M:.4f}")
 
     # Plotting
@@ -143,13 +143,37 @@ def main():
     color_1sigma = '#fcba03'
     color_2sigma = '#fc4103'
 
+    # BAO Band colors
+    # We use qualitative colormap (e.g, Set2 or tab10) to distinguish the different bands
+    # We exclude red/orange hues to avoid clashing with the model/data
+    cmap = plt.get_cmap('Paired')
+    band_colors = ['teal', 'steelblue', 'mediumpurple', 'seagreen', 'slategrey']
+    # band_colors = ['green', 'purple', 'red']
+    band_colors = ['purple', 'green', 'blue', 'fuchsia', 'cyan']
+
+    # Helper function to plot bands on any axis
+    def plot_bao_bands(ax):
+        # Filter zbands keys to only those present in the current zbao data
+        # In case some are cut off by zmin/zmax
+        current_zbao = sorted([z for z in zbao if z in zbands])
+
+        for i, zz in enumerate(current_zbao):
+            # Cycle colors based on the index of the band
+            band_color = cmap(i % 8)
+            band_color = band_colors[i % len(band_colors)]
+
+            # Vertical line at exact zbao
+            ax.axvline(zz, color=band_color, alpha=0.5, linestyle='-', linewidth=1.5, zorder=-5)
+
+            # Shaded region
+            z_start, z_end = zbands[zz]
+            ax.axvspan(z_start, z_end, alpha=0.15, color=band_color, ec=None, zorder=-10)
+
     # Panel 1: Distance Modulus (Top)
     ax1 = axes[0]
 
     # zbao bands
-    for zz in zbao:
-        ax1.axvline(zz, alpha=0.4)
-        ax1.axvspan(zbands[zz][0], zbands[zz][1], alpha=0.2, color='gray')
+    plot_bao_bands(ax1)
 
     # Plot model bands (mu_fid + residual)
     ax1.fill_between(z_arr, percentile_arr[1] + mu_fid, percentile_arr[3] + mu_fid,
@@ -181,9 +205,7 @@ def main():
     ax2 = axes[1]
 
     # zbao bands
-    for zz in zbao:
-        ax2.axvline(zz, alpha=0.4)
-        ax2.axvspan(zbands[zz][0], zbands[zz][1], alpha=0.2, color='gray')
+    plot_bao_bands(ax2)
 
     ax2.fill_between(z_arr, percentile_arr[1], percentile_arr[3],
                      color=color_1sigma, alpha=0.7, label=r'$1\sigma$')
@@ -194,7 +216,7 @@ def main():
 
     ax2.set_xlabel(r'$z$', fontsize=16)
     ax2.set_ylabel(r'$\mu - \mu_{\rm fid}$', fontsize=16)
-    # ax2.legend(fontsize=12, loc='upper left') 
+    # ax2.legend(fontsize=12, loc='upper left')
     ax2.tick_params(labelsize=13)
     # ax2.grid(alpha=0.3)
 
