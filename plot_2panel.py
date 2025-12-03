@@ -195,9 +195,9 @@ def main():
 
     # Plot model bands (mu_fid + residual)
     ax1.fill_between(z_arr, percentile_arr[1] + mu_fid, percentile_arr[3] + mu_fid,
-                     color=color_1sigma, alpha=0.7)
+                     color=color_1sigma, alpha=0.7, zorder=1)  # 1 sigma
     ax1.fill_between(z_arr, percentile_arr[0] + mu_fid, percentile_arr[4] + mu_fid,
-                     color=color_2sigma, alpha=0.5)
+                     color=color_2sigma, alpha=0.5, zorder=0)  # 2 sigma
     ax1.plot(z_arr, percentile_arr[2] + mu_fid, 'k-', linewidth=1.5)
 
     # Overlay SN data points (shifted by M)
@@ -226,9 +226,9 @@ def main():
     plot_bao_bands(ax2)
 
     ax2.fill_between(z_arr, percentile_arr[1], percentile_arr[3],
-                     color=color_1sigma, alpha=0.7, label=r'$1\sigma$ Model')
+                     color=color_1sigma, alpha=0.7, label=r'$1\sigma$ Model', zorder=1)
     ax2.fill_between(z_arr, percentile_arr[0], percentile_arr[4],
-                     color=color_2sigma, alpha=0.5, label=r'$2\sigma$ Model')
+                     color=color_2sigma, alpha=0.5, label=r'$2\sigma$ Model', zorder=0)
     ax2.plot(z_arr, percentile_arr[2], 'k-', linewidth=1.5)
     ax2.axhline(0, color='gray', linestyle='--', linewidth=1)
 
