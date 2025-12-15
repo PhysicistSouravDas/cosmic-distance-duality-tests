@@ -163,7 +163,7 @@ def main():
     band_colors = ['#1f78b4', '#33a02c', '#6a3d9a', '#17becf', '#357322', '#e377c2']
 
     # Helper function to plot bands on any axis
-    def plot_bao_bands(ax):
+    def plot_bao_bands(ax, add_labels=False):
         # Filter zbands keys to only those present in the current zbao data
         # In case some are cut off by zmin/zmax
         current_zbao = sorted([z for z in zbao if z in zbands])
@@ -177,7 +177,7 @@ def main():
             ax.axvline(zz, color=band_color, alpha=0.7, linestyle='-', linewidth=1.0, zorder=-5)
 
             # Add text label along the line
-            if zz in z_names:
+            if add_labels and zz in z_names:
                 ax.text(
                     zz,
                     0.03, # place near bottom (3% up from x-axis)
@@ -216,7 +216,7 @@ def main():
     ax1 = axes[0]
 
     # zbao bands
-    plot_bao_bands(ax1)
+    plot_bao_bands(ax1, add_labels=False)
 
     # Plot model bands (mu_fid + residual)
     ax1.fill_between(z_arr, percentile_arr[1] + mu_fid, percentile_arr[3] + mu_fid,
@@ -248,7 +248,7 @@ def main():
     ax2 = axes[1]
 
     # zbao bands
-    plot_bao_bands(ax2)
+    plot_bao_bands(ax2, add_labels=True)
 
     ax2.fill_between(z_arr, percentile_arr[1], percentile_arr[3],
                      color=color_1sigma, alpha=0.7, label=r'$1\sigma$ Model', zorder=1)
