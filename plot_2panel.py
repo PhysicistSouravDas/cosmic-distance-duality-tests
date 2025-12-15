@@ -42,6 +42,15 @@ zbands = {
     1.484: (0.8, 2.1), # QSO
 }
 
+# Names for the bands
+z_names = {
+    0.510: "LRG1",
+    0.706: "LRG2",
+    0.934: "LRG3+ELG1",
+    1.321: "ELG2",
+    1.484: "QSO",
+}
+
 def parse_arguments():
     """
     Parse command line arguments
@@ -151,6 +160,7 @@ def main():
     # band_colors = ['green', 'purple', 'red']
     band_colors = ['purple', 'green', 'blue', 'fuchsia', 'cyan']
     band_colors = ['#1f78b4', '#33a02c', '#6a3d9a', '#17becf', '#e377c2']
+    band_colors = ['#1f78b4', '#33a02c', '#6a3d9a', '#17becf', '#357322', '#e377c2']
 
     # Helper function to plot bands on any axis
     def plot_bao_bands(ax):
@@ -165,6 +175,21 @@ def main():
 
             # Vertical line at exact zbao
             ax.axvline(zz, color=band_color, alpha=0.7, linestyle='-', linewidth=1.0, zorder=-5)
+
+            # Add text label along the line
+            if zz in z_names:
+                ax.text(
+                    zz,
+                    0.03, # place near bottom (3% up from x-axis)
+                    z_names[zz],
+                    rotation=90,
+                    color=band_color,
+                    fontsize=10,
+                    ha='right', # aligns text to the left of the line
+                    va='bottom',
+                    transform=ax.get_xaxis_transform(),
+                    zorder=-4,
+                )
 
             # Shaded region
             z_start, z_end = zbands[zz]
