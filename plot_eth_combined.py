@@ -23,7 +23,26 @@ import matplotlib.pyplot as plt
 import pandas as pd
 from pathlib import Path
 
-# --- Helper Functions (Local to avoid circular imports) ---
+# Putting the bands for the zbao
+# source: https://arxiv.org/abs/2404.03002 # Table 1
+zbands = {
+    0.510: (0.4, 0.6), # LRG1
+    0.706: (0.6, 0.8), # LRG2
+    0.934: (0.8, 1.1), # LRG3 + ELG1
+    1.321: (1.1, 1.6), # ELG2
+    1.484: (0.8, 2.1), # QSO
+}
+
+# Names for the bands
+z_names = {
+    0.510: "LRG1",
+    0.706: "LRG2",
+    0.934: "LRG3+ELG1",
+    1.321: "ELG2",
+    1.484: "QSO",
+}
+# colors for background bands (same as in plot_2panel.py)
+band_colors = ['#1f78b4', '#33a02c', '#6a3d9a', '#17becf', '#357322', '#e377c2']
 
 def compute_ratio_of_ratios(dL_ratio, dA_ratio, dL_ratio_err, dA_ratio_err):
     """
@@ -59,15 +78,59 @@ def main():
 
     # --- Plotting Setup ---
     # Figure size slightly larger to accommodate two dense panels
-    fig, axes = plt.subplots(2, 1, dpi=300, sharex=True, figsize=(10, 8))
+    fig, axes = plt.subplots(2, 1, dpi=300, sharex=True)#, figsize=(10, 8))
     fig.subplots_adjust(hspace=0.05)
 
     ax1 = axes[0] # Top: Standard Ratio
     ax2 = axes[1] # Bottom: Flattened Ratio
 
-    # Color cycler
-    prop_cycle = plt.rcParams['axes.prop_cycle']
-    colors = prop_cycle.by_key()['color']
+    # # Color cycler
+    # prop_cycle = plt.rcParams['axes.prop_cycle']
+    # colors = prop_cycle.by_key()['color']
+    # background BAO bands
+    def plot_bao_bands(ax, add_labels=False):
+        # Filter zbands keys to only those present in the current zbao data
+        # In case some are cut off by zmin/zmax
+        current_zbao = sorted([z for z in zbands])
+
+        for i, zz in enumerate(current_zbao):
+            b_color = band_colors[i % len(band_colors)]
+
+            # vertical line
+            ax.axvline(zz, color=b_color, alpha=0.7, linestyle='-', linewidth=1.0, zorder=-5)
+
+            # shaded region
+            z_start, z_end = zbands[zz]
+            # ax.axvspan(z_start, z_end, alpha=0.15, color=b_color, ec=None, zorder=-10)
+            # Special handling for the wide QSO band (1.484) to prevent overlaps
+            if abs(zz - 1.484) <= 0.01:
+                # use hatching instead of solid fill
+                # facecolor none ensures underlying bands show through
+                ax.axvspan(
+                    z_start,
+                    z_end,
+                    facecolor='none',
+                    edgecolor=b_color,
+                    hatch='///',
+                    alpha=0.3,
+                    zorder=-4
+                )
+            else:
+                # standard solid fill for distinct bands
+                ax.axvspan(z_start, z_end, alpha=0.15, color=b_color, ec=None, zorder=-10)
+
+            # text labels along the line
+            if add_labels and zz in z_names:
+                ax.text(zz, 0.03, z_names[zz], rotation=90, color=b_color,
+                        fontsize=10, ha='right', va='bottom',
+                        transform=ax.get_xaxis_transform(), zorder=-4)
+
+    plot_bao_bands(ax1, add_labels=False)
+    plot_bao_bands(ax2, add_labels=True)
+
+    # coloring for data points to stand out against bands
+    # Red, Blue, Black, Orange, Green
+    dataset_colors = ['#d62728', '#1f77b4', 'orchid', '#ff7f0e', '#2ca02c'] 
 
     # Offset logic initialization
     offset_base = args.offset
@@ -129,7 +192,8 @@ def main():
                 direction_factor = -1
             current_offset = offset_base * direction_factor * ((indx + 1) // 2)
 
-        color = colors[indx % len(colors)]
+        # color = colors[indx % len(colors)]
+        color = dataset_colors[indx % len(dataset_colors)]
 
         # --- Plotting Panel 1 (Top) ---
         ax1.errorbar(
@@ -171,7 +235,7 @@ def main():
     
     # Panel 1
     ax1.set_ylabel(r'$\mathcal{R}(z, z_{\rm ref})$', fontsize=16)
-    ax1.legend(fontsize=12, loc='upper left', ncol=2) # 2 columns if many datasets
+    ax1.legend(fontsize=13, loc='upper left', ncol=2) # 2 columns if many datasets
     ax1.tick_params(labelsize=13)
     ax1.set_xlim(args.zmin, args.zmax)
 
