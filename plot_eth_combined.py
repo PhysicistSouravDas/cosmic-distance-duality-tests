@@ -242,7 +242,7 @@ def main():
     # Panel 2
     ax2.set_xlabel(r'$z$', fontsize=16)
     # y-axis label logic: Normalized R
-    ax2.set_ylabel(r'$\eta(z) = \mathcal{R} \Bigg/ \left(\frac{1+z}{1+z_{\rm ref}}\right)^{2}$', fontsize=16)
+    ax2.set_ylabel(r'$\mathcal{R}(z, z_{\rm ref}) \Bigg/ \left(\frac{1+z}{1+z_{\rm ref}}\right)^{2}$', fontsize=16)
     ax2.tick_params(labelsize=13)
     ax2.set_xlim(args.zmin, args.zmax)
     

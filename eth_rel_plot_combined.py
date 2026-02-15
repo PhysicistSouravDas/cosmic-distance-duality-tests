@@ -79,6 +79,7 @@ def parse_arguments():
         data_file_paths[ii] = data_file_path
         bao_data_file_paths[ii] = bao_data_file_path
 
+    logger.debug(f"Data File: {data_file_paths}")
     logger.info(f"Z range (plotting): [{args.zmin}, {args.zmax}]")
     logger.info(f"Combined plot mode: {combined_mode}")
 
@@ -94,7 +95,7 @@ def compute_ratio_of_ratios(dL_ratio, dA_ratio, dL_ratio_err, dA_ratio_err):
     return dL_ratio/dA_ratio, err * dL_ratio/dA_ratio
 
 def main():
-    IMG_DIR = 'plots'
+    IMG_DIR = 'production_plots'
     DATA_FILE_PATH, BAO_DATA_FILE_PATH, ZMIN, ZMAX, combined_mode = parse_arguments()
     OFFSET = 0.0
     # print(f'File read: {DATA_FILE_PATH}')
