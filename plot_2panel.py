@@ -22,6 +22,7 @@ import os
 import argparse
 import numpy as np
 import matplotlib.pyplot as plt
+from matplotlib.gridspec import GridSpec
 import pandas as pd
 from astropy.cosmology import FlatLambdaCDM
 import yaml
@@ -145,8 +146,88 @@ def main():
     # Plotting
 
     # Create figure with 2 panels, sharing x axis
-    fig, axes = plt.subplots(2, 1, dpi=300, sharex=True,)# figsize=(8, 8))
+    # fig, axes = plt.subplots(2, 1, dpi=300, sharex=True,)# figsize=(8, 8))
+    # fig.subplots_adjust(hspace=0.05)
+    # Detect whether QSO band overflows beyond zmax -> broken axis needed
+    qso_zend = zbands.get(1.484, (None, None))[1]  # 2.1
+    has_qso_overflow = (
+        qso_zend is not None
+        and qso_zend > args.zmax
+        and any(abs(z - 1.484) < 0.01 for z in zbao)
+    )
+
+    if has_qso_overflow:
+        fig = plt.figure(dpi=300)
+        # Width ratios proportional to z-range so the scale stays honest
+        # width_ratios = [args.zmax - args.zmin, qso_zend - args.zmax]
+        right_panel_frac = 0.06  # takes 6 % of the size
+        width_ratios = [1.0 - right_panel_frac, right_panel_frac]
+        gs = GridSpec(2, 2, figure=fig,
+                      width_ratios=width_ratios, hspace=0.05, wspace=0.04)
+        ax1  = fig.add_subplot(gs[0, 0])
+        ax1r = fig.add_subplot(gs[0, 1], sharey=ax1)
+        ax2  = fig.add_subplot(gs[1, 0], sharex=ax1)
+        ax2r = fig.add_subplot(gs[1, 1], sharey=ax2, sharex=ax1r)
+        ax1.set_xlim(args.zmin, args.zmax)
+        ax1r.set_xlim(args.zmax, qso_zend)
+        ax2.set_xlim(args.zmin, args.zmax)
+        ax2r.set_xlim(args.zmax, qso_zend)
+    else:
+        fig, _axes = plt.subplots(2, 1, dpi=300, sharex=True)
+        ax1, ax2 = _axes
+        ax1r = ax2r = None
+
     fig.subplots_adjust(hspace=0.05)
+
+    def add_break_marks(ax_l, ax_r):
+        """
+        Draws consistent, parallel diagonal slashes.
+        Uses figure coordinates to ensure slopes match exactly across panels.
+        """
+        fig = ax_l.get_figure()
+
+        # Standardize the slash appearance
+        dx = 0.006   # Horizontal length in figure fraction
+        dy = 0.005   # Vertical length in figure fraction
+        gap = 0.011  # Distance between the parallel // slashes
+
+        # 1. Hide the "inner" spines to create the gap
+        ax_l.spines['right'].set_visible(False)
+        ax_r.spines['left'].set_visible(False)
+
+        # 2. Kill the ticks on the left side of the right panel
+        ax_r.tick_params(left=False, which='both', labelleft=False)
+
+        # Function to draw the marks after the layout is finalized
+        def _draw_marks(renderer):
+            # Get actual pixel-to-figure positions of the panels
+            pos_l = ax_l.get_position()
+            pos_r = ax_r.get_position()
+
+            # Calculate the center-line of the gap
+            x_mid = (pos_l.x1 + pos_r.x0) / 2.0
+
+            # We need slashes at every horizontal spine intersection
+            # Top and bottom of ax_l, and Top and bottom of ax_r
+            y_positions = [pos_l.y0, pos_l.y1]
+
+            for y in y_positions:
+                for offset in [-gap/2, gap/2]:
+                    # Drawing in Figure Coordinates ensures slopes are identical
+                    line = plt.Line2D(
+                        [x_mid + offset - dx, x_mid + offset + dx],
+                        [y - dy, y + dy],
+                        transform=fig.transFigure,
+                        color='k',
+                        linewidth=1.2,
+                        clip_on=False
+                    )
+                    fig.add_artist(line)
+            # Remove the listener so it doesn't redraw/stack lines
+            fig.canvas.mpl_disconnect(cid)
+
+        # Use a one-time draw event to place marks accurately
+        cid = fig.canvas.mpl_connect('draw_event', _draw_marks)
 
     # Color scheme
     color_1sigma = '#fcba03'
@@ -213,7 +294,7 @@ def main():
                 ax.axvspan(z_start, z_end, alpha=0.15, color=band_color, ec=None, zorder=-10)
 
     # Panel 1: Distance Modulus (Top)
-    ax1 = axes[0]
+    # ax1 = axes[0]
 
     # zbao bands
     plot_bao_bands(ax1, add_labels=False)
@@ -245,7 +326,7 @@ def main():
     # ax1.grid(alpha=0.3)
 
     # --- Panel 2: Residuals (Bottom) ---
-    ax2 = axes[1]
+    # ax2 = axes[1]
 
     # zbao bands
     plot_bao_bands(ax2, add_labels=True)
@@ -262,6 +343,29 @@ def main():
     ax2.legend(fontsize=13, loc='upper left')
     ax2.tick_params(labelsize=13)
     # ax2.grid(alpha=0.3)
+
+    # Draw QSO continuation in the right broken-axis panels
+    if has_qso_overflow and ax1r is not None:
+        current_zbao_sorted = sorted([z for z in zbao if z in zbands])
+        qso_idx = next(
+            (i for i, z in enumerate(current_zbao_sorted) if abs(z - 1.484) < 0.01),
+            None
+        )
+        if qso_idx is not None:
+            qso_color = band_colors[qso_idx % len(band_colors)]
+            for axr in (ax1r, ax2r):
+                axr.axvspan(
+                    args.zmax, qso_zend,
+                    facecolor='none', edgecolor=qso_color,
+                    hatch='///', alpha=0.3, zorder=-4,
+                )
+                axr.set_xticks([qso_zend])
+                axr.tick_params(labelsize=13)
+            ax1r.tick_params(labelbottom=False)
+            ax2r.set_xlabel(r'$z$', fontsize=16)
+        add_break_marks(ax1, ax1r)
+        add_break_marks(ax2, ax2r)
+
 
     # Overall title
     fig.suptitle(
