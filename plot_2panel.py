@@ -317,7 +317,7 @@ def main():
         markersize=3,
         elinewidth=0.5,
         capsize=1,
-        label=f'{args.sn_dataset} Data'
+        label=f'{args.sn_dataset}' if not 'pantheonplus' in args.sn_dataset.lower() else 'Pantheon+'
     )
 
     ax1.set_ylabel(r'$\mu - 5\log h$', fontsize=16)
