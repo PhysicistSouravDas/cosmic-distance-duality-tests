@@ -340,6 +340,7 @@ def main():
 
     ax2.set_xlabel(r'$z$', fontsize=16)
     ax2.set_ylabel(r'$\mu - \mu_{\rm fid}$', fontsize=16)
+    ax2.set_ylim(-0.17224, 0.38379)  # hard-coded to have same scale for all SN samples
     ax2.legend(fontsize=13, loc='upper left')
     ax2.tick_params(labelsize=13)
     # ax2.grid(alpha=0.3)
