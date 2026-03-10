@@ -38,9 +38,12 @@ echo "[Step 4/4] Generating 2-panel paper plot..."
 python3 plot_2panel.py --chain-dir $CHAIN_DIR --zmin $ZMIN --zmax $ZMAX \
     --sn-dataset $SN --outdir $PLTOUTDIR --h0 $H0
 
-echo "[Skipping Step 4/4]"
 # Step 5: compute correlation (draw DA)
-#
+echo "[Step 5/5] Computing BAO covariance matrix..."
+python3 draw_DA.py --chain $CHAIN_DIR --zmin $ZMIN --zmax $ZMAX \
+    --outdir $DATADIR --sn-dataset $SN
+echo "Step 5 complete"
+
 echo "================================================"
 echo "Pipeline complete! Plots saved to: $PLTOUTDIR"
 echo "================================================"

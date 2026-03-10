@@ -100,7 +100,7 @@ def args_parse():
         parser.error("Specify either --yaml or --chain, --zmin, --zmax")
 
     # required args
-    required = ['chain', 'zmin', 'zmax', 'bao_data']
+    required = ['chain', 'zmin', 'zmax',]# 'bao_data']
 
     # Read the yaml file if provided, and add in args
     if using_yaml:
