@@ -191,10 +191,10 @@ if __name__ == '__main__':
     ### mu2_arr = np.zeros(chain_len)
     ### mu3_arr = np.zeros(chain_len)
 
-    # find the BAO point closest to the passed zref to act as denominator
-    ref_idx = np.argmin(np.abs(zbao - args.zref))
+    # find the BAO point closest to 0.706 to act as denominator for the ratios
+    ref_idx = np.argmin(np.abs(zbao - 0.706))
     zbao_ref = zbao[ref_idx]
-    print(f"Using BAO point at z={zbao_ref} as reference (closest to passed zref={args.zref})")
+    print(f"Using BAO point at z={zbao_ref} as the ratio denominator")
 
     # generate N multivariate random samples from BAO data
     da_arr_gauss = np.random.multivariate_normal(dA_mean, dA_cov, size=chain_len).T
