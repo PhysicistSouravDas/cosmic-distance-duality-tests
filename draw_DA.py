@@ -14,7 +14,7 @@ result in either using the default data or `FileNotFoundError`.
 Or, pass every setting in a yaml file and provide the path to the yaml file::
 
     python3 draw_DA.py --yaml config.yaml
-    
+
 (Depracated) Old way::
 
     python3 draw_DA.py config11_chains 0.41 0.80
@@ -27,6 +27,7 @@ Author: Sourav Das
 # that we can access the args/params using the dot notation from the
 # YAML file too.
 
+import os
 import argparse
 import pandas as pd
 import numpy as np
@@ -83,6 +84,8 @@ def args_parse():
     cli_group.add_argument("--zmax", type=float, help="Max z value")
     cli_group.add_argument("--zref", type=float, help="zref value")
     cli_group.add_argument("--bao-data", help="Full path to BAO data")
+    cli_group.add_argument("--outdir", default="data2", help="Output directory for matrices")
+    cli_group.add_argument("--sn-dataset", default="SN", help="Name of the SN dataset")
 
     args = parser.parse_args()
 
@@ -120,37 +123,45 @@ def args_parse():
     return args
 
 if __name__ == '__main__':
-    
+
+    args = args_parse()
+    print("Passed args:")
+    print(f"config_file: {args.chain}")
+    print(f"zmin, zmax, zref(passed/derived): {args.zmin}, {args.zmax}, {args.zref}")
     # bao_data_path = '/Users/physicistsouravdas/Public/Dev/Grad_school_project2/eth/cobaya_packages/data/bao_data/desi_2024_gaussian_bao_ALL_GCcomb_mean.txt'
     # bao_cov_path = '/Users/physicistsouravdas/Public/Dev/Grad_school_project2/eth/cobaya_packages/data/bao_data/desi_2024_gaussian_bao_ALL_GCcomb_cov.txt'
     # desi dr2
     bao_data_path = '/Users/physicistsouravdas/Public/Dev/Grad_school_project2/eth/cobaya_packages/data/bao_data/desi_bao_dr2/desi_gaussian_bao_ALL_GCcomb_mean.txt'
     bao_cov_path = '/Users/physicistsouravdas/Public/Dev/Grad_school_project2/eth/cobaya_packages/data/bao_data/desi_bao_dr2/desi_gaussian_bao_ALL_GCcomb_cov.txt'
-    
+
     dM_cov = np.loadtxt(bao_cov_path)
-    
+
     dM_data_df = pd.read_csv(bao_data_path, sep=' ', header=None, comment='#', usecols=([0, 1, 2]), names=(['z_red', 'dist', 'disttype']))
-    
-    idx = (dM_data_df.disttype.values == 'DM_over_rs') & (dM_data_df.z_red.values < 1.299)
+
+    # dynamically filter BAO points within [zmin, zmax]
+    idx = (dM_data_df.disttype.values == 'DM_over_rs') & (dM_data_df.z_red.values >= args.zmin) & (dM_data_df.z_red.values <= args.zmax)
     dM_data_df = dM_data_df[idx].reset_index(drop=True)
     print(dM_data_df)
-    
+
     dM_cov = dM_cov[idx][:, idx]
     dM_err = np.sqrt(np.diag(dM_cov))
     dM_mean = dM_data_df['dist'].to_numpy()
     zbao = dM_data_df['z_red'].to_numpy()
-    
+
     # change dM to dA: dM = (1+z)*dA
     # dA_ratio = dA_ratio * (1+z1)/(1+z2)
     # dA_ratio_err = np.sqrt((DM2_err/DM2)**2 + (DM1_err/DM1)**2)
     dA_mean = dM2dA(dM_mean, zbao)
     dA_err = dM2dA(dM_err, zbao)  # needs to be checked
-    
+
+    # compute full covariance matrix for dA to preserve physical correlations
+    dA_cov = dM_cov / np.outer(1+zbao, 1+zbao)
+
     print("bao_err^2:", dA_err**2)
     print("zbao: ", zbao)
     # print(bao_err**2)
     # print(bao_cov)
-    
+
     # config11: z=0.41 to 0.80 (zref=0.605)
     # config13: z=0.60 to 1.03 (zref=0.815)
     # command line args
@@ -158,98 +169,139 @@ if __name__ == '__main__':
     # zmin = float(sys.argv[2])
     # zmax = float(sys.argv[3])
     # zref = float(sys.argv[4]) if len(sys.argv) > 4 else (zmin + zmax)/2.
-    args = args_parse()
-    print("Passed args:")
-    print(f"config_file: {args.chain}")
-    print(f"zmin, zmax, zref(passed/derived): {args.zmin}, {args.zmax}, {args.zref}")
-    
-    chain_path = f'{args.chain}/1.txt'             
+    ### args = args_parse()
+    ### print("Passed args:")
+    ### print(f"config_file: {args.chain}")
+    ### print(f"zmin, zmax, zref(passed/derived): {args.zmin}, {args.zmax}, {args.zref}")
+
+    chain_path = f'{args.chain}/1.txt'
     colnames = col_extract(chain_path)
     chain_data = pd.read_csv(chain_path, sep=r'\s+', comment='#', names=colnames)
     # print(chain_data)
     # print(len(chain_data.index))
     chain_len = len(chain_data.index)
-    
-    # generating n random numbers from a Gaussian distribution
-    da1_arr_gauss = np.random.normal(dA_mean[0], dA_err[0], chain_len)
-    da2_arr_gauss = np.random.normal(dA_mean[1], dA_err[1], chain_len)
-    da3_arr_gauss = np.random.normal(dA_mean[2], dA_err[2], chain_len)
-    
-    # compute ratio for each chain line
-    mu1_arr = np.zeros(chain_len)
-    mu2_arr = np.zeros(chain_len)
-    mu3_arr = np.zeros(chain_len)
-    
+
+    ### # generating n random numbers from a Gaussian distribution
+    ### da1_arr_gauss = np.random.normal(dA_mean[0], dA_err[0], chain_len)
+    ### da2_arr_gauss = np.random.normal(dA_mean[1], dA_err[1], chain_len)
+    ### da3_arr_gauss = np.random.normal(dA_mean[2], dA_err[2], chain_len)
+    ###
+    ### # compute ratio for each chain line
+    ### mu1_arr = np.zeros(chain_len)
+    ### mu2_arr = np.zeros(chain_len)
+    ### mu3_arr = np.zeros(chain_len)
+
+    # find the BAO point closest to the passed zref to act as denominator
+    ref_idx = np.argmin(np.abs(zbao - args.zref))
+    zbao_ref = zbao[ref_idx]
+    print(f"Using BAO point at z={zbao_ref} as reference (closest to passed zref={args.zref})")
+
+    # generate N multivariate random samples from BAO data
+    da_arr_gauss = np.random.multivariate_normal(dA_mean, dA_cov, size=chain_len).T
+
+    # compute DL for each BAO redshift across all chain steps
+    mu_arr = np.zeros((len(zbao), chain_len))
+    mu_fid = 25. + 5.*np.log10(FlatLambdaCDM(100, 0.3).luminosity_distance(zbao).value)
+
     for ii, each_chain in enumerate(chain_data.iterrows()):
-        mu_fid1 = 25. + 5.*np.log10(FlatLambdaCDM(100, 0.3).luminosity_distance(zbao[0]).value)
-        mu_fid2 = 25. + 5.*np.log10(FlatLambdaCDM(100, 0.3).luminosity_distance(zbao[1]).value)
-        mu_fid3 = 25. + 5.*np.log10(FlatLambdaCDM(100, 0.3).luminosity_distance(zbao[2]).value)
-        mu1_arr[ii] = mu_fid1 + quadratic(zbao[0], each_chain[1]['a_sn'], each_chain[1]['b_sn'], zref=zref)
-        mu2_arr[ii] = mu_fid2 + quadratic(zbao[1], each_chain[1]['a_sn'], each_chain[1]['b_sn'], zref=zref)
-        mu3_arr[ii] = mu_fid3 + quadratic(zbao[2], each_chain[1]['a_sn'], each_chain[1]['b_sn'], zref=zref)
-    
-    dl1_arr = mu2DL(mu1_arr)
-    dl2_arr = mu2DL(mu2_arr)
-    dl3_arr = mu2DL(mu3_arr)
-    
-    R1_arr = (dl1_arr/dl2_arr) / (da1_arr_gauss/da2_arr_gauss)
-    R2_arr = (dl3_arr/dl2_arr) / (da3_arr_gauss/da2_arr_gauss)
-    
-    R1_arr_mean = np.average(R1_arr, weights=chain_data['weight'].to_numpy())
-    R2_arr_mean = np.average(R2_arr, weights=chain_data['weight'].to_numpy())
-    
+        ### mu_fid1 = 25. + 5.*np.log10(FlatLambdaCDM(100, 0.3).luminosity_distance(zbao[0]).value)
+        ### mu_fid2 = 25. + 5.*np.log10(FlatLambdaCDM(100, 0.3).luminosity_distance(zbao[1]).value)
+        ### mu_fid3 = 25. + 5.*np.log10(FlatLambdaCDM(100, 0.3).luminosity_distance(zbao[2]).value)
+        ### mu1_arr[ii] = mu_fid1 + quadratic(zbao[0], each_chain[1]['a_sn'], each_chain[1]['b_sn'], zref=zref)
+        ### mu2_arr[ii] = mu_fid2 + quadratic(zbao[1], each_chain[1]['a_sn'], each_chain[1]['b_sn'], zref=zref)
+        ### mu3_arr[ii] = mu_fid3 + quadratic(zbao[2], each_chain[1]['a_sn'], each_chain[1]['b_sn'], zref=zref)
+        a_sn = each_chain[1]['a_sn']
+        b_sn = each_chain[1]['b_sn']
+        mu_arr[:, ii] = mu_fid + quadratic(zbao, a_sn, b_sn, zref=args.zref)
+
+    ### dl1_arr = mu2DL(mu1_arr)
+    ### dl2_arr = mu2DL(mu2_arr)
+    ### dl3_arr = mu2DL(mu3_arr)
+    dl_arr = mu2DL(mu_arr)
+
+    ### R1_arr = (dl1_arr/dl2_arr) / (da1_arr_gauss/da2_arr_gauss)
+    ### R2_arr = (dl3_arr/dl2_arr) / (da3_arr_gauss/da2_arr_gauss)
+    # compute the full N x chain_len ratio array relative to the ref_idx
+    R_full = (dl_arr / dl_arr[ref_idx]) / (da_arr_gauss / da_arr_gauss[ref_idx])
+
+    ### R1_arr_mean = np.average(R1_arr, weights=chain_data['weight'].to_numpy())
+    ### R2_arr_mean = np.average(R2_arr, weights=chain_data['weight'].to_numpy())
+    # mask out the reference point itself
+    mask = np.arange(len(zbao)) != ref_idx
+    R_arr = R_full[mask]
+    z_test = zbao[mask]
+    wts = chain_data['weight'].to_numpy()
+
     # construction of covariance matrix to see correlation between data at diff z
     # despite the name corr_mat, it is not a correlation matrix, but a cov_mat
-    corr_mat = np.zeros((2, 2))
-    
-    corr_mat[0, 0] = np.sum((R1_arr - R1_arr_mean)**2) / (chain_len - 1)
-    corr_mat[1, 1] = np.sum((R2_arr - R2_arr_mean)**2) / (chain_len - 1)
-    corr_mat[0, 1] = np.sum((R1_arr - R1_arr_mean)*(R2_arr - R2_arr_mean)) / (chain_len - 1)
-    corr_mat[1, 0] = corr_mat[0, 1]
+    ### corr_mat = np.zeros((2, 2))
+    ###
+    ### corr_mat[0, 0] = np.sum((R1_arr - R1_arr_mean)**2) / (chain_len - 1)
+    ### corr_mat[1, 1] = np.sum((R2_arr - R2_arr_mean)**2) / (chain_len - 1)
+    ### corr_mat[0, 1] = np.sum((R1_arr - R1_arr_mean)*(R2_arr - R2_arr_mean)) / (chain_len - 1)
+    ### corr_mat[1, 0] = corr_mat[0, 1]
+    # weighted mean and covariance matrix
+    R_arr_mean = np.average(R_arr, axis=1, weights=wts)
+    corr_mat = np.cov(R_arr, aweights=wts)
     print("Correlation Matrix:")
     print(corr_mat)
-    if WRITE_FILES: np.savetxt('corr_mat_draw_DA.txt', corr_mat)
-    print(R1_arr_mean)
-    print(R2_arr_mean)
-    
+    ### if WRITE_FILES: np.savetxt('corr_mat_draw_DA.txt', corr_mat)
+    ### print(R1_arr_mean)
+    ### print(R2_arr_mean)
+    # always save to outdir
+    os.makedirs(args.outdir, exist_ok=True)
+    out_path = os.path.join(args.outdir, f"cov_mat_{args.sn_dataset}_{args.zmin}_{args.zmax}.txt")
+    np.savetxt(out_path, corr_mat)
+    print(f"Saved covariance matrix to {out_path}")
+
+    print("Mean Ratios:", R_arr_mean)
+    print("Test Redshifts:", z_test)
+
     # plt.subplot(1, 2, 1)
     # plt.hist(R1_arr, bins=50)
     # plt.subplot(1, 2, 2)
     # plt.hist(R2_arr, bins=50)
     # plt.show()
-    
-    
+
+
     # corr_mat[0, 0]
-    z_arr = np.linspace(0, 1.3)
-    
-    z_bao = np.array([zbao[0], zbao[2]])
-    R_arr_mean = np.array([R1_arr_mean, R2_arr_mean])
-    
+    ### z_arr = np.linspace(0, 1.3)
+    ###
+    ### z_bao = np.array([zbao[0], zbao[2]])
+    ### R_arr_mean = np.array([R1_arr_mean, R2_arr_mean])
+
     print("matrices")
-    chisq = (((1+z_bao)/(1+zbao[1]))**2 - R_arr_mean).T @ np.linalg.inv(corr_mat) @ (((1+z_bao)/(1+zbao[1]))**2 - R_arr_mean)
+    ### chisq = (((1+z_bao)/(1+zbao[1]))**2 - R_arr_mean).T @ np.linalg.inv(corr_mat) @ (((1+z_bao)/(1+zbao[1]))**2 - R_arr_mean)
+    theory = ((1 + z_test) / (1 + zbao_ref))**2
+    delta = theory - R_arr_mean
+
+    chisq = delta.T @ np.linalg.inv(corr_mat) @ delta
+    dof = len(z_test)
     print("chisq:", chisq)
-    print("p val:", 1 - stats.chi2.cdf(chisq, 2))
+    print("p val:", 1 - stats.chi2.cdf(chisq, dof))
+
     print("diagonalized cov mat")
-    chisq = (((1+z_bao)/(1+zbao[1]))**2 - R_arr_mean).T @ np.linalg.inv(np.diag(np.diag(corr_mat))) @ (((1+z_bao)/(1+zbao[1]))**2 - R_arr_mean)
-    print("chisq:", chisq)
-    print("p val:", 1 - stats.chi2.cdf(chisq, 2))
+    ### chisq = (((1+z_bao)/(1+zbao[1]))**2 - R_arr_mean).T @ np.linalg.inv(np.diag(np.diag(corr_mat))) @ (((1+z_bao)/(1+zbao[1]))**2 - R_arr_mean)
+    chisq_diag = delta.T @ np.linalg.inv(np.diag(np.diag(corr_mat))) @ delta
+    print("chisq_diag:", chisq_diag)
+    print("p val:", 1 - stats.chi2.cdf(chisq_diag, dof))
     # print(z_bao)
     # print(R_arr_mean)
     # print(((1+z_bao)/(1+zbao[1]))**2)
-    
+
     # plt.plot(z_arr, ((1+z_arr)/(1+zbao[1]))**2, label=r'$\left(\frac{1+z}{1+z_{\rm ref}}\right)^{2}$')
     # plt.errorbar(
-    #     zbao[0], R1_arr_mean, 
-    #     np.sqrt(corr_mat[0, 0]), 
-    #     fmt='.', 
+    #     zbao[0], R1_arr_mean,
+    #     np.sqrt(corr_mat[0, 0]),
+    #     fmt='.',
     #     label=r'$\frac{D_{L}(z_1)/D_{L}(z_{\rm ref})}{D_{A}(z_1)/D_{A}(z_{\rm ref})}$',
     #     capsize=3
     #     )
     # plt.errorbar(
-    #     zbao[2], 
-    #     R2_arr_mean, 
-    #     np.sqrt(corr_mat[1, 1]), 
-    #     fmt='.', 
+    #     zbao[2],
+    #     R2_arr_mean,
+    #     np.sqrt(corr_mat[1, 1]),
+    #     fmt='.',
     #     label=r'$\frac{D_{L}(z_3)/D_{L}(z_{\rm ref})}{D_{A}(z_3)/D_{A}(z_{\rm ref})}$',
     #     capsize=3
     #     )
