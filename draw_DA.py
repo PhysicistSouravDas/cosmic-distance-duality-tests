@@ -255,6 +255,16 @@ if __name__ == '__main__':
     np.savetxt(out_path, corr_mat)
     print(f"Saved covariance matrix to {out_path}")
 
+    # save the robust mean ratios and z_test for downstream fitting/plotting
+    data_out_path = os.path.join(args.outdir, f"robust_ratios_{args.sn_dataset}_{args.zmin}_{args.zmax}.txt")
+    robust_df = pd.DataFrame({
+        'z_test': z_test,
+        'R_mean': R_arr_mean,
+        'R_err': np.sqrt(np.diag(corr_mat))  # diagonal errors for plotting
+    })
+    robust_df.to_csv(data_out_path, sep='\t', index=False)
+    print(f"Saved robust ratios to {data_out_path}")
+
     print("Mean Ratios:", R_arr_mean)
     print("Test Redshifts:", z_test)
 
