@@ -124,6 +124,7 @@ def args_parse():
 
 if __name__ == '__main__':
 
+    np.random.seed(42)  # for reproducibility
     args = args_parse()
     print("Passed args:")
     print(f"config_file: {args.chain}")
@@ -274,8 +275,12 @@ if __name__ == '__main__':
     ### chisq = (((1+z_bao)/(1+zbao[1]))**2 - R_arr_mean).T @ np.linalg.inv(corr_mat) @ (((1+z_bao)/(1+zbao[1]))**2 - R_arr_mean)
     theory = ((1 + z_test) / (1 + zbao_ref))**2
     delta = theory - R_arr_mean
+    print("DATA", R_arr_mean)
+    print("MODEL", theory)
 
     chisq = delta.T @ np.linalg.inv(corr_mat) @ delta
+    print("DATA-MODEL:", delta)
+    print("INV:", np.linalg.inv(corr_mat))
     dof = len(z_test)
     print("chisq:", chisq)
     print("p val:", 1 - stats.chi2.cdf(chisq, dof))

@@ -44,6 +44,12 @@ python3 draw_DA.py --chain $CHAIN_DIR --zmin $ZMIN --zmax $ZMAX \
     --outdir $DATADIR --sn-dataset $SN
 echo "Step 5 complete"
 
+# Step 6: Plot correlation matrix
+echo "[Step 6/6] Plotting correlation matrix..."
+python3 compute_chisq_corr_mat.py --sn-dataset $SN --zmin $ZMIN --zmax $ZMAX \
+    --datadir $DATADIR --outdir $PLTOUTDIR
+echo "Step 6 complete"
+
 echo "================================================"
 echo "Pipeline complete! Plots saved to: $PLTOUTDIR"
 echo "================================================"
