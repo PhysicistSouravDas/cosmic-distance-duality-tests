@@ -5,12 +5,12 @@ Script to create a 2-panel combined plot for the Etherington Reciprocity Relatio
 
 Usage::
 
-    python3 plot_eth_combined.py --data-files DATA_FILE_1 DATA_FILE_2 ... 
+    python3 plot_eth_combined.py --data-files DATA_FILE_1 DATA_FILE_2 ...
         [--zmin ZMIN] [--zmax ZMAX] [--offset OFFSET] [--outdir OUTDIR] [--show]
 
 Example::
 
-    python3 plot_eth_combined.py --data-files data2/JLA_0.41_1.03_0.72.txt data2/PantheonPlus_0.41_1.58_0.995.txt \
+    python3 plot_eth_combined.py --data-files data2/robust_ratios_JLA_0.41_1.03.txt data2/robust_ratios_PantheonPlus_0.41_1.58.txt \
         --zmin 0.0 --zmax 1.6 --offset 0.01 --outdir production_plots
 
 Author: Sourav Das
@@ -72,7 +72,7 @@ def parse_arguments():
 
 def main():
     args = parse_arguments()
-    
+
     # Create output dir
     os.makedirs(args.outdir, exist_ok=True)
 
@@ -130,56 +130,68 @@ def main():
 
     # coloring for data points to stand out against bands
     # Red, Blue, Black, Orange, Green
-    dataset_colors = ['#d62728', '#1f77b4', 'orchid', '#ff7f0e', '#2ca02c'] 
+    dataset_colors = ['#d62728', '#1f77b4', 'orchid', '#ff7f0e', '#2ca02c']
 
     # Offset logic initialization
     offset_base = args.offset
     direction_factor = 1
-    
-    z_ref_val = None # To store z_ref from data for theory curve
+
+    # universal denominator for all ratios in the plot
+    z_bao_ref = 0.706
 
     # Loop over datasets
     for indx, data_file in enumerate(args.data_files):
-        # 1. Read Data
+        # Read Robust Data
         data_path = Path(data_file)
-        
-        # Infer BAO filename: e.g., JLA_...txt -> BAO_JLA_...txt
-        bao_data_path = data_path.parent / ('BAO_' + data_path.name)
-        
-        if not data_path.exists() or not bao_data_path.exists():
-            print(f"Warning: Skipping {data_path.name}, file or BAO counterpart not found.")
+
+        ### # Infer BAO filename: e.g., JLA_...txt -> BAO_JLA_...txt
+        ### bao_data_path = data_path.parent / ('BAO_' + data_path.name)
+
+        ### if not data_path.exists() or not bao_data_path.exists():
+        ###     print(f"Warning: Skipping {data_path.name}, file or BAO counterpart not found.")
+        if not data_path.exists():
+            print(f"Warning: Skipping {data_path.name}, file not found.")
             continue
 
-        sn_df = pd.read_csv(data_path, sep=r'\s+', escapechar='#')
-        bao_df = pd.read_csv(bao_data_path, sep=r'\s+', escapechar='#')
-        
-        # Clean columns
-        sn_df.columns = sn_df.columns.str.strip()
-        bao_df.columns = bao_df.columns.str.strip()
+        ### sn_df = pd.read_csv(data_path, sep=r'\s+', escapechar='#')
+        ### bao_df = pd.read_csv(bao_data_path, sep=r'\s+', escapechar='#')
+        robust_df = pd.read_csv(data_path, sep='\t')
 
-        # Extract Dataset Name (Assumes format NAME_zmin_zmax_zref.txt)
-        dataset_name = data_path.name.split('_')[0]
+        ### # Clean columns
+        ### sn_df.columns = sn_df.columns.str.strip()
+        ### bao_df.columns = bao_df.columns.str.strip()
 
-        # 2. Prepare Arrays
-        z_numerator = sn_df.z_numerator.to_numpy()
-        z_denominator = sn_df.z_denominator.to_numpy() # This is z_ref
-        
-        # Store z_ref for theory curve (assuming all datasets use same z_ref)
-        if z_ref_val is None:
-            z_ref_val = z_denominator[0]
+        # Extract Dataset Name (Assumes format robust_ratios_SNeNAME_zmin_zmax.txt)
+        ### dataset_name = data_path.name.split('_')[0]
+        dataset_name = data_path.name.split('_')[2]
 
-        dL_ratio = sn_df.dL_ratio.to_numpy()
-        dL_ratio_err = sn_df.dL_ratio_err.to_numpy()
-        dA_ratio = bao_df.dA_ratio.to_numpy()
-        dA_ratio_err = bao_df.dA_ratio_err.to_numpy()
+        # Prepare Arrays
+        ### z_numerator = sn_df.z_numerator.to_numpy()
+        ### z_denominator = sn_df.z_denominator.to_numpy() # This is z_ref
+        z_test = robust_df['z_test'].to_numpy()
+        Rx = robust_df['R_mean'].to_numpy()
+        Rx_err = robust_df['R_err'].to_numpy()
 
-        # 3. Compute Ratios
-        Rx, Rx_err = compute_ratio_of_ratios(dL_ratio, dA_ratio, dL_ratio_err, dA_ratio_err)
-        
-        # 4. Compute Flattened Ratios (Normalized)
-        Rx_flat = normalize_ratio(Rx, z_numerator, z_denominator)
+        ### # Store z_ref for theory curve (assuming all datasets use same z_ref)
+        ### if z_ref_val is None:
+        ###     z_ref_val = z_denominator[0]
+
+        ### dL_ratio = sn_df.dL_ratio.to_numpy()
+        ### dL_ratio_err = sn_df.dL_ratio_err.to_numpy()
+        ### dA_ratio = bao_df.dA_ratio.to_numpy()
+        ### dA_ratio_err = bao_df.dA_ratio_err.to_numpy()
+
+        ### # Compute Ratios
+        ### Rx, Rx_err = compute_ratio_of_ratios(dL_ratio, dA_ratio, dL_ratio_err, dA_ratio_err)
+        ###
+        ### # Compute Flattened Ratios (Normalized)
+        ### Rx_flat = normalize_ratio(Rx, z_numerator, z_denominator)
+        ### # For error, we divide by the theory (constant at z), so just scale the error
+        ### Rx_flat_err = normalize_ratio(Rx_err, z_numerator, z_denominator)
+        # Compute Flattened Ratios (Normalized)
+        Rx_flat = normalize_ratio(Rx, z_test, z_bao_ref)
         # For error, we divide by the theory (constant at z), so just scale the error
-        Rx_flat_err = normalize_ratio(Rx_err, z_numerator, z_denominator)
+        Rx_flat_err = normalize_ratio(Rx_err, z_test, z_bao_ref)
 
         # 5. Calculate Visual Offset
         # Logic: 0, +off, -off, +2off, -2off...
@@ -197,7 +209,8 @@ def main():
 
         # --- Plotting Panel 1 (Top) ---
         ax1.errorbar(
-            z_numerator + current_offset,
+            # z_numerator + current_offset,
+            z_test + current_offset,
             Rx,
             yerr=Rx_err,
             fmt='o',
@@ -210,7 +223,8 @@ def main():
 
         # --- Plotting Panel 2 (Bottom) ---
         ax2.errorbar(
-            z_numerator + current_offset,
+            # z_numerator + current_offset,
+            z_test + current_offset,
             Rx_flat,
             yerr=Rx_flat_err,
             fmt='o',
@@ -223,16 +237,16 @@ def main():
 
     # --- Theory Curves ---
     z_arr = np.linspace(args.zmin, args.zmax, 100)
-    
+
     # Top Panel Theory: (1+z)^2 / (1+zref)^2
-    theory_curve = ((1 + z_arr) / (1 + z_ref_val))**2
+    theory_curve = ((1 + z_arr) / (1 + z_bao_ref))**2
     ax1.plot(z_arr, theory_curve, 'k-', linewidth=1.5, label=r'$\left(\frac{1+z}{1+z_{\rm ref}}\right)^{2}$')
-    
+
     # Bottom Panel Theory: y = 1
     ax2.axhline(1.0, color='k', linestyle='-', linewidth=1.5, label=r'CDDR ($\eta=1$)')
 
     # --- Styling ---
-    
+
     # Panel 1
     ax1.set_ylabel(r'$\mathcal{R}(z, z_{\rm ref})$', fontsize=16)
     ax1.legend(fontsize=13, loc='upper left', ncol=2) # 2 columns if many datasets
@@ -245,12 +259,12 @@ def main():
     ax2.set_ylabel(r'$\mathcal{R}(z, z_{\rm ref}) \Bigg/ \left(\frac{1+z}{1+z_{\rm ref}}\right)^{2}$', fontsize=16)
     ax2.tick_params(labelsize=13)
     ax2.set_xlim(args.zmin, args.zmax)
-    
+
     # Optional: Fine tune y-limits if needed
-    # ax2.set_ylim(0.8, 1.2) 
+    # ax2.set_ylim(0.8, 1.2)
 
     # Title
-    fig.suptitle(f'Combined Etherington Test ($z_{{\\rm ref}}={z_ref_val:.3f}$)', fontsize=14, y=0.92)
+    fig.suptitle(f'Combined Etherington Test ($z_{{\\rm ref}}={z_bao_ref:.3f}$)', fontsize=14, y=0.92)
 
     # Save
     out_name = f"{args.outdir}/eth_combined_plot.png"
