@@ -51,7 +51,8 @@ def main():
         # labels for this block
         z_test = all_zbao[(all_zbao >= ds["zmin"]) & (all_zbao <= ds["zmax"]) & (all_zbao != 0.706)]
         for z in z_test:
-            labels.append(rf"{ds['name']} $z={z:.3f}$")
+            # labels.append(rf"{ds['name']} $z={z:.3f}$")
+            labels.append(rf"${z:.2f}$")
 
         block_sizes.append(len(z_test))
 
@@ -76,7 +77,8 @@ def main():
 
     # text annotations and grid lines
     current_idx = 0
-    for size in block_sizes:
+    # for size in block_sizes:
+    for ds, size in zip(datasets, block_sizes):
         # draw bounding boxes around non-zero blocks for clarity
         start = current_idx - 0.5
         end = current_idx + size - 0.5
@@ -85,6 +87,15 @@ def main():
         ax.plot([start, end, end, start, start],
                 [start, start, end, end, start],
                 color='black', lw=1.5, zorder=10)
+
+        # add dataset name in the empty space above or below the box
+        center_x = current_idx + size / 2.0 - 0.5
+        if ds["name"] in ["JLA", "Pantheon+"]:
+            # below the box (higher y-coordinate)
+            ax.text(center_x, end + 0.3, ds["name"], ha="center", va="top", fontsize=15, fontweight='bold', color='black')
+        else:
+            # above the box (lower y-coordinate)
+            ax.text(center_x, start - 0.5, ds["name"], ha="center", va="top", fontsize=15, fontweight='bold', color='black')
 
         # populate text only inside this block
         for i in range(current_idx, current_idx + size):
@@ -96,7 +107,7 @@ def main():
 
         current_idx += size
 
-    ax.set_title(r"Joint $\mathcal{R}$ Correlation Matrix", fontsize=18, pad=20)
+    ax.set_title(r"$\mathcal{R}$ Correlation Matrix", fontsize=18, pad=20)
 
     outdir = "production_plots"
     os.makedirs(outdir, exist_ok=True)
