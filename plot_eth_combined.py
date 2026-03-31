@@ -217,7 +217,7 @@ def main():
             yerr=Rx_err,
             fmt='o',
             color=color,
-            label=f'{dataset_name}',
+            label=f'{dataset_name}' if not 'pantheonplus' in dataset_name.lower() else 'Pantheon+',
             capsize=3,
             markersize=6,
             elinewidth=1.5
