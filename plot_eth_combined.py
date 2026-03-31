@@ -26,6 +26,7 @@ from pathlib import Path
 # Putting the bands for the zbao
 # source: https://arxiv.org/abs/2404.03002 # Table 1
 zbands = {
+    0.295: (0.1, 0.4), # BGS
     0.510: (0.4, 0.6), # LRG1
     0.706: (0.6, 0.8), # LRG2
     0.934: (0.8, 1.1), # LRG3 + ELG1
@@ -35,6 +36,7 @@ zbands = {
 
 # Names for the bands
 z_names = {
+    0.295: "BGS",
     0.510: "LRG1",
     0.706: "LRG2",
     0.934: "LRG3+ELG1",
@@ -42,7 +44,7 @@ z_names = {
     1.484: "QSO",
 }
 # colors for background bands (same as in plot_2panel.py)
-band_colors = ['#1f78b4', '#33a02c', '#6a3d9a', '#17becf', '#357322', '#e377c2']
+band_colors = ['#ff7f00', '#1f78b4', '#33a02c', '#6a3d9a', '#17becf', '#357322', '#e377c2']
 
 def compute_ratio_of_ratios(dL_ratio, dA_ratio, dL_ratio_err, dA_ratio_err):
     """
@@ -267,7 +269,7 @@ def main():
     fig.suptitle(f'Combined Etherington Test ($z_{{\\rm ref}}={z_bao_ref:.3f}$)', fontsize=14, y=0.92)
 
     # Save
-    out_name = f"{args.outdir}/eth_combined_plot.png"
+    out_name = f"{args.outdir}/eth_combined_plot_bgs.png"
     plt.savefig(out_name, bbox_inches='tight')
     print(f"Combined plot saved: {out_name}")
 

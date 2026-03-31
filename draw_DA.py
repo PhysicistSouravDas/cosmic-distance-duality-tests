@@ -36,6 +36,7 @@ import matplotlib.pyplot as plt
 from astropy.cosmology import FlatLambdaCDM
 import sys
 import yaml
+from extract_bgs_dm import get_bgs_dm_rs
 
 WRITE_FILES = False  # save matrices and all other files to text files
 
@@ -138,6 +139,19 @@ if __name__ == '__main__':
     dM_cov = np.loadtxt(bao_cov_path)
 
     dM_data_df = pd.read_csv(bao_data_path, sep=' ', header=None, comment='#', usecols=([0, 1, 2]), names=(['z_red', 'dist', 'disttype']))
+
+    # low-z bgs intercept
+    # dynamically conver DV/rs at z=0.295 to DM/rs
+    bgs_mask = np.isclose(dM_data_df['z_red'], 0.295) & (dM_data_df['disttype'] == 'DV_over_rs')
+    if bgs_mask.any():
+        b_idx = np.where(bgs_mask)[0][0]
+        print("Intercepted z=0.295 BGS point. Dynamically extracting DM/rs...")
+        dm_val, scale_factor = get_bgs_dm_rs()
+        dM_data_df.at[b_idx, 'dist'] = dm_val
+        dM_data_df.at[b_idx, 'disttype'] = 'DM_over_rs'
+        dM_cov[b_idx, :] *= scale_factor
+        dM_cov[:, b_idx] *= scale_factor
+    # end low-z bgs interception
 
     # dynamically filter BAO points within [zmin, zmax]
     idx = (dM_data_df.disttype.values == 'DM_over_rs') & (dM_data_df.z_red.values >= args.zmin) & (dM_data_df.z_red.values <= args.zmax)

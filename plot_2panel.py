@@ -36,6 +36,7 @@ _Om0 = 0.3  # matter density
 # Putting the bands for the zbao
 # source: https://arxiv.org/abs/2404.03002 # Table 1
 zbands = {
+    0.295: (0.1, 0.4), # BGS
     0.510: (0.4, 0.6), # LRG1
     0.706: (0.6, 0.8), # LRG2
     0.934: (0.8, 1.1), # LRG3 + ELG1
@@ -45,6 +46,7 @@ zbands = {
 
 # Names for the bands
 z_names = {
+    0.295: "BGS",
     0.510: "LRG1",
     0.706: "LRG2",
     0.934: "LRG3+ELG1",
@@ -127,7 +129,7 @@ def main():
         names=(['z_red', 'dist', 'disttype'])
     )
     bao_data_df = bao_data_df[
-        (bao_data_df.disttype.values == 'DM_over_rs') &
+        (bao_data_df.disttype.isin(['DM_over_rs', 'DV_over_rs'])) &
         (bao_data_df.z_red >= args.zmin) &
         (bao_data_df.z_red <= args.zmax)
     ]
@@ -241,7 +243,7 @@ def main():
     # band_colors = ['green', 'purple', 'red']
     band_colors = ['purple', 'green', 'blue', 'fuchsia', 'cyan']
     band_colors = ['#1f78b4', '#33a02c', '#6a3d9a', '#17becf', '#e377c2']
-    band_colors = ['#1f78b4', '#33a02c', '#6a3d9a', '#17becf', '#357322', '#e377c2']
+    band_colors = ['#ff7f00', '#1f78b4', '#33a02c', '#6a3d9a', '#17becf', '#357322', '#e377c2']
 
     # Helper function to plot bands on any axis
     def plot_bao_bands(ax, add_labels=False):

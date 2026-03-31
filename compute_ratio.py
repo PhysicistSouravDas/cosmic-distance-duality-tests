@@ -37,6 +37,7 @@ import logging
 
 from dist_ratio_calc import compute_ratio_pairs
 from jla_script import make_percentile, quadratic, col_extract, load_sn_data
+from extract_bgs_dm import get_bgs_dm_rs
 
 
 def mu2DL(mu, in_Mpc=True):
@@ -87,7 +88,8 @@ def main():
     sn_data_file = os.path.join(config['base_path'], config['datasets'][args.sn_dataset]['file'])
     z_arr, m_arr, dm_arr = load_sn_data(sn_data_file, args.sn_dataset)
 
-    FIXED_INDX = args.fixed_idx  # indx wrt take ratio
+    # suppressing this for now. forcing the index to be 0.706 later
+    ### FIXED_INDX = args.fixed_idx  # indx wrt take ratio
 
     # the bao path can too be moved to config.yaml kind of file later
     # DESI BAO DR2 data path
@@ -101,6 +103,19 @@ def main():
         usecols=([0, 1, 2]), names=(['z_red', 'dist', 'disttype'])
     )
 
+    # low-z bgs intercept
+    # convert DV/rs at z=0.295 to DM/rs using Planck18 DH/rs assumption
+    bgs_mask = np.isclose(bao_data_df['z_red'], 0.295) & (bao_data_df['disttype'] == 'DV_over_rs')
+    if bgs_mask.any():
+        b_idx = np.where(bgs_mask)[0][0]
+        logger.info("Intercepted z=0.295 BGS point. Dynamically extracting DM/rs...")
+        dm_val, scale_factor = get_bgs_dm_rs()
+        bao_data_df.at[b_idx, 'dist'] = dm_val
+        bao_data_df.at[b_idx, 'disttype'] = 'DM_over_rs'
+        bao_cov[b_idx, :] *= scale_factor
+        bao_cov[:, b_idx] *= scale_factor
+    # end low-z bgs intercept
+
     idx = (bao_data_df.disttype.values == 'DM_over_rs') & (bao_data_df.z_red.values < np.max(z_arr))
     print(np.max(z_arr))
     bao_data_df = bao_data_df[idx].reset_index(drop=True)
@@ -111,6 +126,9 @@ def main():
 
     # Take the z_red values from bao dataframe
     zbao = bao_data_df.z_red.to_numpy()
+
+    # Forced reference index to the BAO point at z=0.706 to prevent any array shift bugs
+    FIXED_INDX = np.argmin(np.abs(zbao - 0.706))
 
     # config11: z=0.41 to 0.80 (zref=0.605)
     # config13: z=0.60 to 1.03 (zref=0.815)
