@@ -109,7 +109,12 @@ def main():
     if bgs_mask.any():
         b_idx = np.where(bgs_mask)[0][0]
         logger.info("Intercepted z=0.295 BGS point. Dynamically extracting DM/rs...")
-        dm_val, scale_factor = get_bgs_dm_rs()
+        if args.sn_dataset.lower() in {'pantheon+', 'pantheonplus', 'union3', 'desy5'}:
+            # DESI+CMB with corresponding SN
+            dm_val, scale_factor = get_bgs_dm_rs(w0waCDM=True, sn=args.sn_dataset)
+        else:
+            # Planck18 FlatLambdaCDM
+            dm_val, scale_factor = get_bgs_dm_rs()
         bao_data_df.at[b_idx, 'dist'] = dm_val
         bao_data_df.at[b_idx, 'disttype'] = 'DM_over_rs'
         bao_cov[b_idx, :] *= scale_factor
