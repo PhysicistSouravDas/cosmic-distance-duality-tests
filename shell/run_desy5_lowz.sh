@@ -6,8 +6,8 @@ CHAIN_DIR="desy5_019_103_061"
 ZMIN=0.19
 ZMAX=1.03
 H0=70
-DATADIR="data2"
-PLTOUTDIR="production_plots"
+DATADIR="data3"
+PLTOUTDIR="production_plots2"
 
 echo "================================================"
 echo "Starting $SN analysis pipeline"

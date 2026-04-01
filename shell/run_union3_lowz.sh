@@ -6,8 +6,8 @@ CHAIN_DIR="union3_019_158_0885"
 ZMIN=0.19
 ZMAX=1.58
 H0=100
-DATADIR="data2"
-PLTOUTDIR="production_plots"
+DATADIR="data3"
+PLTOUTDIR="production_plots2"
 
 echo "================================================"
 echo "Starting $SN analysis pipeline"
