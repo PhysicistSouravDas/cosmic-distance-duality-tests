@@ -365,7 +365,7 @@ def main():
                 axr.set_xticks([qso_zend])
                 axr.tick_params(labelsize=13)
             ax1r.tick_params(labelbottom=False)
-            ax2r.set_xlabel(r'$z$', fontsize=16)
+            # ax2r.set_xlabel(r'$z$', fontsize=16)
         add_break_marks(ax1, ax1r)
         add_break_marks(ax2, ax2r)
 
