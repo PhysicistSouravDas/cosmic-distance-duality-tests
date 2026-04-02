@@ -477,7 +477,7 @@ class SN_Likelihood(DataSetLikelihood):
 
         return None
 
-    def get_simple_lumdist(self, z, a, b, zref):
+    def get_simple_lumdist(self, z, a, b, c, zref):
 
         # if calc_fid_model:
         #     mu_fid = compute_mu_fid([0.3, 8e-5, 0.7, 70], )
@@ -485,7 +485,7 @@ class SN_Likelihood(DataSetLikelihood):
         #     calc_fid_model = False
         # mu = mu0 + a*(z-zref) + b*(z-zref)**2  #  messed up convention
         # new model to fit
-        delta_mu = b*(z-zref) + a*(z-zref)**2
+        delta_mu = c*(z-zref) + b*(z-zref)**2 + a*(z-zref)**3
         mu = delta_mu + self.mu_fid
         # mu = mu0 + b*(z-zref) + a*(z-zref)**2
         # dL = 10**((mu-25)/5)  # in Mpc
@@ -537,10 +537,11 @@ class SN_Likelihood(DataSetLikelihood):
         # input()
         a_sn = params_values.get('a_sn')
         b_sn = params_values.get('b_sn')
+        c_sn = params_values.get('c_sn')
         # mu0_sn = params_values.get('mu0_sn')
         zref_sn = params_values.get('zref_sn')
 
-        lumdists = self.get_simple_lumdist(self.zcmb, a_sn, b_sn, zref_sn)
+        lumdists = self.get_simple_lumdist(self.zcmb, a_sn, b_sn, c_sn, zref_sn)
         # angular_diameter_distances = \
         #     self.provider.get_angular_diameter_distance(self.zcmb)
         # lumdists = (5 * np.log10((1 + self.zhel) * (1 + self.zcmb) *
