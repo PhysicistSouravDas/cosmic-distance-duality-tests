@@ -65,6 +65,14 @@ def load_sn_data(file_path, dataset_name):
         m_arr = df['mu'].values
         dm_arr = df['muerr_final'].values
 
+    elif dataset_name == 'DES-Dovekie':
+        # CSV format: zHD, MU, MUERR, MUERR_VPEC, MUERR_SYS
+        df = pd.read_csv(file_path, sep=',')
+        df.columns = df.columns.str.lower()
+        z_arr = df['zhd'].values
+        m_arr = df['mu'].values
+        dm_arr = np.sqrt(df['muerr']**2 + df['muerr_vpec']**2 + df['muerr_sys']**2).values
+
     elif dataset_name == 'PantheonPlus':
         # Header-based text: zhd, m_b_corr, m_b_corr_err_diag
         df = pd.read_csv(file_path, sep=r'\s+', comment='#')
