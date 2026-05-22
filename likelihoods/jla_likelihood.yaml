@@ -25,10 +25,6 @@ params:
     prior:
       min: 15
       max: 25
-  c_sn:
-    prior:
-      min: 15
-      max: 25
   zref_sn: 0.5
 
   alpha_jla:

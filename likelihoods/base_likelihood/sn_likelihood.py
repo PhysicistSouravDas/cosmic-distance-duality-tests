@@ -294,7 +294,7 @@ class SN_Likelihood(DataSetLikelihood):
         self.mag_var = self.dmb ** 2
         self.stretch_var = self.dx1 ** 2
         self.colour_var = self.dcolor ** 2
-        self.thirdvar_var = self.dthird_var ** 2       
+        self.thirdvar_var = self.dthird_var ** 2
 
         for key in self.covs.keys():
             self.covs[key] = self.covs[key][low_indx : hi_indx+1, low_indx : hi_indx+1]
@@ -485,13 +485,17 @@ class SN_Likelihood(DataSetLikelihood):
         #     calc_fid_model = False
         # mu = mu0 + a*(z-zref) + b*(z-zref)**2  #  messed up convention
         # new model to fit
-        delta_mu = c*(z-zref) + b*(z-zref)**2 + a*(z-zref)**3
+        if c is not None:
+            # only fit cubic polynomial if 'c_sn' is provided in the config file
+            delta_mu = c*(z-zref) + b*(z-zref)**2 + a*(z-zref)**3
+        else:
+            delta_mu = b*(z-zref) + a*(z-zref)**2
         mu = delta_mu + self.mu_fid
         # mu = mu0 + b*(z-zref) + a*(z-zref)**2
         # dL = 10**((mu-25)/5)  # in Mpc
         # dL = 10**((mu)/5)  # in 10 pc
         return mu
-    
+
     # def print_arg(self, z_bin):
     #     return z_bin
 
@@ -537,7 +541,7 @@ class SN_Likelihood(DataSetLikelihood):
         # input()
         a_sn = params_values.get('a_sn')
         b_sn = params_values.get('b_sn')
-        c_sn = params_values.get('c_sn')
+        c_sn = params_values.get('c_sn', None)
         # mu0_sn = params_values.get('mu0_sn')
         zref_sn = params_values.get('zref_sn')
 
@@ -571,7 +575,7 @@ class SN_Likelihood(DataSetLikelihood):
             else:
                 # print('not alphabeta_covmat')
                 return self.alpha_beta_logp(lumdists, Mb=Mb)
-            
+
     # def get_estimated_scriptm(self):
     #     return self.estimated_scriptm
 
