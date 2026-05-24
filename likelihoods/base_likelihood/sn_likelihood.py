@@ -313,7 +313,30 @@ class SN_Likelihood(DataSetLikelihood):
         return reqs
 
     def _read_covmat(self, filename):
-        cov = np.loadtxt(filename)
+        # cov = np.loadtxt(filename)
+        # work-around for Dovekie covariance matrix
+        # Dovekie covmat provides only triangular matrix instead of full covmat
+        if filename.endswith('.npz'):
+            npz_file = np.load(filename)
+            cov_1d = npz_file['cov']
+            n = self.nsn
+            # check if it is a packed symmetric triangular array: n(n+1)/2
+            if cov_1d.size == n*(n+1)//2:
+                cov = np.zeros((n, n), dtype=cov_1d.dtype)
+                i, j = np.triu_indices(n)
+                cov[i, j] = cov_1d
+                cov[j, i] = cov_1d  # mirror to the lower triangle
+            elif cov_1d.size == n*n:
+                cov = cov_1d.reshape((n, n))
+            else:
+                raise ValueError(f"Covariance array size {cov_1d.size} does not match expected size for nsn={n}")
+
+            if 'inv' in filename.lower():
+                cov = np.linalg.inv(cov)
+            self.is_total_cov = True
+        else:
+            cov = np.loadtxt(filename)
+            self.is_total_cov = False
         if np.isscalar(cov[0]) and cov[0] ** 2 + 1 == len(cov):
             cov = cov[1:]
         return cov.reshape((self.nsn, self.nsn))
@@ -323,7 +346,10 @@ class SN_Likelihood(DataSetLikelihood):
             invcovmat = self.covs['mag'].copy()
         else:
             invcovmat = 0
-        if self.alphabeta_covmat:
+        # if self.alphabeta_covmat:
+        if getattr(self, 'is_total_cov', False):
+            delta = 0.0
+        elif self.alphabeta_covmat:
             if np.isclose(alpha, self._last_alpha) and np.isclose(beta, self._last_beta):
                 return self.invcov
             self._last_alpha = alpha
