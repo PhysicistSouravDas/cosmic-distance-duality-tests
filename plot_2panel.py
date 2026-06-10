@@ -30,6 +30,9 @@ import yaml
 # local imports
 from jla_script import col_extract, quadratic, make_percentile, load_sn_data
 
+def cubic(z, a, b, c, zref):
+    return a*(z-zref)**3 + b*(z-zref)**2 + c*(z-zref)
+
 # Cosmo params
 _Om0 = 0.3  # matter density
 
@@ -98,8 +101,13 @@ def main():
 
     # Compute residual curves from chain
     curves = np.zeros((a_sn.size, z_arr.size))
-    for ii in range(a_sn.size):
-        curves[ii] = quadratic(z_arr, a_sn[ii], b_sn[ii], zref)
+    if 'c_sn' in chain_data.columns:
+        c_sn = chain_data['c_sn'].to_numpy()
+        for ii in range(a_sn.size):
+            curves[ii] = cubic(z_arr, a_sn[ii], b_sn[ii], c_sn[ii], zref)
+    else:
+        for ii in range(a_sn.size):
+            curves[ii] = quadratic(z_arr, a_sn[ii], b_sn[ii], zref)
 
     percentile_arr = make_percentile(curves, weights=wts)
 
@@ -337,6 +345,18 @@ def main():
                      color=color_2sigma, alpha=0.5, label=r'$2\sigma$ Model', zorder=0)
     ax2.plot(z_arr, percentile_arr[2], 'k-', linewidth=1.5)
     ax2.axhline(0, color='gray', linestyle='--', linewidth=1)
+    # overlay SN data points after subtracting mu_fid, only for representation purpose
+    ax2.errorbar(
+        z_obs_filtered[idx],
+        m_obs_filtered[idx] - M - mu_theory_at_obs,
+        dm_obs_filtered[idx],
+        fmt='.',
+        color='darkred',
+        alpha=0.6,
+        markersize=3,
+        elinewidth=0.5,
+        capsize=1,
+    )
 
     ax2.set_xlabel(r'$z$', fontsize=16)
     ax2.set_ylabel(r'$\mu - \mu_{\rm fid}$', fontsize=16)

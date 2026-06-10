@@ -89,6 +89,9 @@ def load_sn_data(file_path, dataset_name):
 def quadratic(z, a, b, zref):
     return a*(z-zref)**2 + b*(z-zref)
 
+def cubic(z, a, b, c, zref):
+    return a*(z-zref)**3 + b*(z-zref)**2 + c*(z-zref)
+
 def make_percentile(curves, quantiles=[2.5, 16, 50, 84, 97.5], weights=None):
     res_at_z = curves.T
     percentile_arr = np.percentile(res_at_z, quantiles, axis=1)
@@ -201,8 +204,13 @@ if __name__ == '__main__':
     logger.debug(f"m_arr: {m_arr}")
     logger.debug(f"dm_arr: {dm_arr}")
 
-    for ii in range(a_sn.size):
-        curves[ii] = quadratic(z_arr, a_sn[ii], b_sn[ii], zref)
+    if 'c_sn' in chain_data.columns:
+        c_sn = chain_data['c_sn'].to_numpy()
+        for ii in range(a_sn.size):
+            curves[ii] = cubic(z_arr, a_sn[ii], b_sn[ii], c_sn[ii], zref)
+    else:
+        for ii in range(a_sn.size):
+            curves[ii] = quadratic(z_arr, a_sn[ii], b_sn[ii], zref)
 
     percentile_arr = make_percentile(curves, weights=wts)
     # plt.figure(figsize=(9, 7), dpi=150)  # custom figure size

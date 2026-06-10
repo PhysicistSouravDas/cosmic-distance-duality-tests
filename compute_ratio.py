@@ -38,6 +38,8 @@ import logging
 from dist_ratio_calc import compute_ratio_pairs
 from jla_script import make_percentile, quadratic, col_extract, load_sn_data
 
+def cubic(z, a, b, c, zref):
+    return a*(z-zref)**3 + b*(z-zref)**2 + c*(z-zref)
 
 def mu2DL(mu, in_Mpc=True):
     if in_Mpc: return 10**((mu - 25.)/5.)
@@ -139,8 +141,14 @@ def main():
 
     curves = np.zeros((a_sn.size, zbao.size))
 
-    for ii in range(a_sn.size):
-        curves[ii] = quadratic(zbao, a_sn[ii], b_sn[ii], zref)
+
+    if 'c_sn' in chain_data.columns:
+        c_sn = chain_data['c_sn'].to_numpy()
+        for ii in range(a_sn.size):
+            curves[ii] = cubic(zbao, a_sn[ii], b_sn[ii], c_sn[ii], zref)
+    else:
+        for ii in range(a_sn.size):
+            curves[ii] = quadratic(zbao, a_sn[ii], b_sn[ii], zref)
 
     percentile_arr = make_percentile(curves, weights=wts)
 

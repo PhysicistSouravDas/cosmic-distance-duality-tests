@@ -58,6 +58,9 @@ def dM2dA(dM, z): return dM/(1+z)
 def quadratic(z, a, b, zref):
     return a*(z-zref)**2 + b*(z-zref)
 
+def cubic(z, a, b, c, zref):
+    return a*(z-zref)**3 + b*(z-zref)**2 + c*(z-zref)
+
 def args_parse():
     """
     Parse the arguments using argparse.ArgumentParser()
@@ -213,7 +216,11 @@ if __name__ == '__main__':
         ### mu3_arr[ii] = mu_fid3 + quadratic(zbao[2], each_chain[1]['a_sn'], each_chain[1]['b_sn'], zref=zref)
         a_sn = each_chain[1]['a_sn']
         b_sn = each_chain[1]['b_sn']
-        mu_arr[:, ii] = mu_fid + quadratic(zbao, a_sn, b_sn, zref=args.zref)
+        if 'c_sn' in each_chain[1]:
+            c_sn = each_chain[1]['c_sn']
+            mu_arr[:, ii] = mu_fid + cubic(zbao, a_sn, b_sn, c_sn, zref=args.zref)
+        else:
+            mu_arr[:, ii] = mu_fid + quadratic(zbao, a_sn, b_sn, zref=args.zref)
 
     ### dl1_arr = mu2DL(mu1_arr)
     ### dl2_arr = mu2DL(mu2_arr)
