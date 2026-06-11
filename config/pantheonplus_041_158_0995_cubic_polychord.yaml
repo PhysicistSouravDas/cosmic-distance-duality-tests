@@ -1,0 +1,51 @@
+# Config file for Om0=0.3, H0=100
+
+likelihood:
+  likelihoods.pantheonplus_likelihood.PantheonPlus_Likelihood:
+    python_path: .
+    params:
+      a_sn:
+      b_sn:
+      c_sn:  # since c_sn is not in base config files, we explicitly mention it here to pass it to likelihood.
+      z_min:
+      z_max:
+      zref_sn:
+      estimated_scriptm: # explicitly claim ownership of derived param
+        latex: \mathcal{M}
+        derived: True
+
+params:
+  a_sn:
+    prior:
+      min: -1
+      max: 1
+  b_sn:
+    prior:
+      min: -1
+      max: 1
+  c_sn:
+    prior:
+      min: -1
+      max: 1
+
+  z_min: 0.41
+  z_max: 1.58
+  zref_sn: 0.995
+  estimated_scriptm:
+    latex: \mathcal{M}
+    derived: True
+
+sampler:
+  polychord:
+    path: /Users/physicistsouravdas/Public/Dev/Grad_school_project2/eth/polychord_packages/code/PolyChordLite
+    nlive: 250
+    num_repeats: 30
+    feedback: 1
+#   mcmc:
+#     max_tries: .inf
+
+output:
+  pantheonplus_041_158_0995_cubic_polychord/
+  # pantheonplus_041_158_0995_cubic/
+stop_at_error: True
+

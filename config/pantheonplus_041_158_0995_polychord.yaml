@@ -1,0 +1,39 @@
+# Config file for Om0=0.3, H0=100
+
+likelihood:
+  likelihoods.pantheonplus_likelihood.PantheonPlus_Likelihood:
+    python_path: .
+
+params:
+  a_sn:
+    prior:
+      min: -1
+      max: 1
+  b_sn:
+    prior:
+      min: -1
+      max: 1
+  z_min: 0.41
+  z_max: 1.58
+  zref_sn: 0.995
+  estimated_scriptm:
+    latex: \mathcal{M}
+    derived: True
+
+sampler:
+  polychord:
+    path: /Users/physicistsouravdas/Public/Dev/Grad_school_project2/eth/polychord_packages/code/PolyChordLite
+    nlive: 250
+    num_repeats: 30 # reliability factor, typically 2* no. of dim, minimum 30
+    # file_root: pc # prefix for polychord output files
+    feedback: 1  # verbose level of polychord output
+    # base_dir: pantheonplus_041_158_0995_polychord/polychord_raw
+    # file_root: pc
+#   mcmc:
+#     max_tries: .inf
+
+output:
+  pantheonplus_041_158_0995_polychord/
+  # pantheonplus_041_158_0995/
+stop_at_error: True
+
