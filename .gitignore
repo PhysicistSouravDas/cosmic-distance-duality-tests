@@ -4,8 +4,8 @@ __pycache__/
 *$py.class
 
 # dirs to ignore
-data/
-plots/
+data*/
+plots*/
 
 # Flake8 configguration file
 .flake8
@@ -15,4 +15,25 @@ plots/
 
 # vim swap files
 **/*.swp
+
+# more data dirs to ignore
+temp*/
+test*/
+production_plots*/
+PRD_Data/
+viewplots/
+
+# logs
+**/*.log
+
+# macos metadata
+.DS_Store
+
+# chains
+jla*/
+pantheon*/
+union3*/
+desy5*/
+dovekie*/
+customchain*/
 
