@@ -207,17 +207,31 @@ def main():
         # color = colors[indx % len(colors)]
         color = dataset_colors[indx % len(dataset_colors)]
 
+        # default styles
+        marker_style = 'o'
+        m_size = 6
+        # z_order = 1
+        # ignore providing zorder for now
+        # let it adjust automatically
+
+        # VIP override for Dovekie
+        if 'Dovekie' in data_file:
+            marker_style = '*'
+            color = 'slategrey'
+            m_size = 10
+            # z_order = 5
+
         # --- Plotting Panel 1 (Top) ---
         ax1.errorbar(
             # z_numerator + current_offset,
             z_test + current_offset,
             Rx,
             yerr=Rx_err,
-            fmt='o',
+            fmt=marker_style,
             color=color,
             label=f'{dataset_name}' if not 'pantheonplus' in dataset_name.lower() else 'Pantheon+',
             capsize=3,
-            markersize=6,
+            markersize=m_size,
             elinewidth=1.5
         )
 
@@ -227,11 +241,11 @@ def main():
             z_test + current_offset,
             Rx_flat,
             yerr=Rx_flat_err,
-            fmt='o',
+            fmt=marker_style,
             color=color,
             # label=f'{dataset_name}', # Legend only needed in top panel
             capsize=3,
-            markersize=6,
+            markersize=m_size,
             elinewidth=1.5
         )
 
