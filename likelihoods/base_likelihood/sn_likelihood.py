@@ -294,7 +294,7 @@ class SN_Likelihood(DataSetLikelihood):
         self.mag_var = self.dmb ** 2
         self.stretch_var = self.dx1 ** 2
         self.colour_var = self.dcolor ** 2
-        self.thirdvar_var = self.dthird_var ** 2       
+        self.thirdvar_var = self.dthird_var ** 2
 
         for key in self.covs.keys():
             self.covs[key] = self.covs[key][low_indx : hi_indx+1, low_indx : hi_indx+1]
@@ -313,7 +313,30 @@ class SN_Likelihood(DataSetLikelihood):
         return reqs
 
     def _read_covmat(self, filename):
-        cov = np.loadtxt(filename)
+        # cov = np.loadtxt(filename)
+        # work-around for Dovekie covariance matrix
+        # Dovekie covmat provides only triangular matrix instead of full covmat
+        if filename.endswith('.npz'):
+            npz_file = np.load(filename)
+            cov_1d = npz_file['cov']
+            n = self.nsn
+            # check if it is a packed symmetric triangular array: n(n+1)/2
+            if cov_1d.size == n*(n+1)//2:
+                cov = np.zeros((n, n), dtype=cov_1d.dtype)
+                i, j = np.triu_indices(n)
+                cov[i, j] = cov_1d
+                cov[j, i] = cov_1d  # mirror to the lower triangle
+            elif cov_1d.size == n*n:
+                cov = cov_1d.reshape((n, n))
+            else:
+                raise ValueError(f"Covariance array size {cov_1d.size} does not match expected size for nsn={n}")
+
+            if 'inv' in filename.lower():
+                cov = np.linalg.inv(cov)
+            self.is_total_cov = True
+        else:
+            cov = np.loadtxt(filename)
+            self.is_total_cov = False
         if np.isscalar(cov[0]) and cov[0] ** 2 + 1 == len(cov):
             cov = cov[1:]
         return cov.reshape((self.nsn, self.nsn))
@@ -323,7 +346,10 @@ class SN_Likelihood(DataSetLikelihood):
             invcovmat = self.covs['mag'].copy()
         else:
             invcovmat = 0
-        if self.alphabeta_covmat:
+        # if self.alphabeta_covmat:
+        if getattr(self, 'is_total_cov', False):
+            delta = 0.0
+        elif self.alphabeta_covmat:
             if np.isclose(alpha, self._last_alpha) and np.isclose(beta, self._last_beta):
                 return self.invcov
             self._last_alpha = alpha
@@ -477,7 +503,7 @@ class SN_Likelihood(DataSetLikelihood):
 
         return None
 
-    def get_simple_lumdist(self, z, a, b, zref):
+    def get_simple_lumdist(self, z, a, b, c, zref):
 
         # if calc_fid_model:
         #     mu_fid = compute_mu_fid([0.3, 8e-5, 0.7, 70], )
@@ -485,13 +511,17 @@ class SN_Likelihood(DataSetLikelihood):
         #     calc_fid_model = False
         # mu = mu0 + a*(z-zref) + b*(z-zref)**2  #  messed up convention
         # new model to fit
-        delta_mu = b*(z-zref) + a*(z-zref)**2
+        if c is not None:
+            # only fit cubic polynomial if 'c_sn' is provided in the config file
+            delta_mu = c*(z-zref) + b*(z-zref)**2 + a*(z-zref)**3
+        else:
+            delta_mu = b*(z-zref) + a*(z-zref)**2
         mu = delta_mu + self.mu_fid
         # mu = mu0 + b*(z-zref) + a*(z-zref)**2
         # dL = 10**((mu-25)/5)  # in Mpc
         # dL = 10**((mu)/5)  # in 10 pc
         return mu
-    
+
     # def print_arg(self, z_bin):
     #     return z_bin
 
@@ -537,10 +567,11 @@ class SN_Likelihood(DataSetLikelihood):
         # input()
         a_sn = params_values.get('a_sn')
         b_sn = params_values.get('b_sn')
+        c_sn = params_values.get('c_sn', None)
         # mu0_sn = params_values.get('mu0_sn')
         zref_sn = params_values.get('zref_sn')
 
-        lumdists = self.get_simple_lumdist(self.zcmb, a_sn, b_sn, zref_sn)
+        lumdists = self.get_simple_lumdist(self.zcmb, a_sn, b_sn, c_sn, zref_sn)
         # angular_diameter_distances = \
         #     self.provider.get_angular_diameter_distance(self.zcmb)
         # lumdists = (5 * np.log10((1 + self.zhel) * (1 + self.zcmb) *
@@ -570,7 +601,7 @@ class SN_Likelihood(DataSetLikelihood):
             else:
                 # print('not alphabeta_covmat')
                 return self.alpha_beta_logp(lumdists, Mb=Mb)
-            
+
     # def get_estimated_scriptm(self):
     #     return self.estimated_scriptm
 
