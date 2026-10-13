@@ -75,7 +75,8 @@ def run_mcmc(z, R_data, cov_mat, param_type, p0_guess):
 
     # burn-in discard + flatten
     flat_samples = sampler.get_chain(discard=500, thin=15, flat=True)
-    return flat_samples
+    full_flat_samples = sampler.get_chain(flat=True)
+    return flat_samples, full_flat_samples
 
 # plotting
 def plot_bao_bands(ax, add_labels=False):
@@ -118,10 +119,12 @@ def main():
     z_plot = np.linspace(0.4, 1.6, 200)
 
     fig, axes = plt.subplots(2, 1, dpi=300, sharex=True)
+    fig2, axes2 = plt.subplots(2, 1, figsize=(12, 4), dpi=300, sharex=True)
     fig.subplots_adjust(hspace=0.05)
 
     for idx, (name, robust_file, cov_file) in enumerate(datasets):
         ax = axes[idx]
+        ax2 = axes2[idx]
         plot_bao_bands(ax, add_labels=(idx == 1))
 
         # load data
@@ -132,8 +135,13 @@ def main():
         R_err = df['R_err'].to_numpy()
 
         # run mcmc
-        samples_alpha = run_mcmc(z_test, R_mean, cov, 'alpha', [2.0])
-        samples_dmdz = run_mcmc(z_test, R_mean, cov, 'dmdz', [0.0])
+        samples_alpha, full_samples_alpha = run_mcmc(z_test, R_mean, cov, 'alpha', [2.0])
+        samples_dmdz, full_samples_dmdz = run_mcmc(z_test, R_mean, cov, 'dmdz', [0.0])
+
+        ax2.plot(full_samples_alpha, lw=0.5, c='green', label=rf'$\alpha$ {name}')
+        ax2.plot(samples_alpha, lw=0.5, c='cyan', alpha=0.4, label=rf'$\alpha$ (with burn-in) {name}')
+        # ax2.plot(full_samples_dmdz, lw=0.5, c='red', label=r'$dM/dz$')
+        ax2.legend()
 
         # calculate model percentiles (normalized by CDDR)
         cddr_norm_plot = ((1 + z_plot) / (1 + z_bao_ref))**2
@@ -181,10 +189,13 @@ def main():
         ax.set_ylim(0.937389, 1.092699) # keeping the ylims same to eth_rel_plot
 
     axes[1].set_xlabel(r'$z$', fontsize=16)
+    axes2[1].set_xlabel("MCMC Step")
 
     # plt.tight_layout()
-    plt.savefig('production_plots/eth_evolution_panels.png', bbox_inches='tight')
+    fig.savefig('production_plots/eth_evolution_panels.png', bbox_inches='tight')
     print("Saved plot to production_plots/eth_evolution_panels.png")
+    fig2.tight_layout()
+    fig2.savefig('diagnostic_plots/mcmc_trace.png')
 
 if __name__ == "__main__":
     main()
