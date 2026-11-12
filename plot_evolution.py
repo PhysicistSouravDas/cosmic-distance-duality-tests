@@ -175,7 +175,7 @@ def main():
         ax.axhline(1.0, color='k', linestyle='-', linewidth=1.5,)# label=r"$\left(\frac{1+z}{1+z_{\rm ref}}\right)^2$")
 
         # plot alpha model
-        ax.plot(z_plot, alpha_med, color='blue', lw=2, label=rf'$\alpha = {alpha_val:.2f} \pm {alpha_err:.2f}$')
+        ax.plot(z_plot, alpha_med, color='blue', lw=2, label=rf'$\alpha = {alpha_val - 2.0:.2f} \pm {alpha_err:.2f}$')
         ax.fill_between(z_plot, alpha_low, alpha_high, color='blue', alpha=0.2)
 
         # plot dMdz model
@@ -192,8 +192,8 @@ def main():
     axes2[1].set_xlabel("MCMC Step")
 
     # plt.tight_layout()
-    fig.savefig('production_plots/eth_evolution_panels.png', bbox_inches='tight')
-    print("Saved plot to production_plots/eth_evolution_panels.png")
+    fig.savefig('production_plots/eth_evolution_panels.pdf', bbox_inches='tight')
+    print("Saved plot to production_plots/eth_evolution_panels.pdf")
     fig2.tight_layout()
     fig2.savefig('diagnostic_plots/mcmc_trace.png')
 

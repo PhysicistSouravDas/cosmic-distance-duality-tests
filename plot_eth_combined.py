@@ -281,7 +281,7 @@ def main():
     fig.suptitle(f'Combined Etherington Test ($z_{{\\rm ref}}={z_bao_ref:.3f}$)', fontsize=14, y=0.92)
 
     # Save
-    out_name = f"{args.outdir}/eth_combined_plot.png"
+    out_name = f"{args.outdir}/eth_combined_plot.pdf"
     plt.savefig(out_name, bbox_inches='tight')
     print(f"Combined plot saved: {out_name}")
 

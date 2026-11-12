@@ -92,10 +92,10 @@ def main():
         center_x = current_idx + size / 2.0 - 0.5
         if ds["name"] in ["JLA", "Pantheon+"]:
             # below the box (higher y-coordinate)
-            ax.text(center_x, end + 0.3, ds["name"], ha="center", va="top", fontsize=15, fontweight='bold', color='black')
+            ax.text(center_x, end + 0.25, ds["name"], ha="center", va="top", fontsize=15, fontweight='bold', color='black')
         else:
             # above the box (lower y-coordinate)
-            ax.text(center_x, start - 0.5, ds["name"], ha="center", va="top", fontsize=15, fontweight='bold', color='black')
+            ax.text(center_x, start - 0.19, ds["name"], ha="center", va="bottom", fontsize=15, fontweight='bold', color='black')
 
         # populate text only inside this block
         for i in range(current_idx, current_idx + size):
@@ -111,7 +111,7 @@ def main():
 
     outdir = "production_plots"
     os.makedirs(outdir, exist_ok=True)
-    outfile = os.path.join(outdir, "joint_block_diagonal_corr.png")
+    outfile = os.path.join(outdir, "joint_block_diagonal_corr.pdf")
     plt.savefig(outfile, bbox_inches='tight')
     print(f"Block diagonal plot saved: {outfile}")
 

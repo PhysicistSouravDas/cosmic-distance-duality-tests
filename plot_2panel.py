@@ -346,17 +346,17 @@ def main():
     ax2.plot(z_arr, percentile_arr[2], 'k-', linewidth=1.5)
     ax2.axhline(0, color='gray', linestyle='--', linewidth=1)
     # overlay SN data points after subtracting mu_fid, only for representation purpose
-    ax2.errorbar(
-        z_obs_filtered[idx],
-        m_obs_filtered[idx] - M - mu_theory_at_obs,
-        dm_obs_filtered[idx],
-        fmt='.',
-        color='darkred',
-        alpha=0.6,
-        markersize=3,
-        elinewidth=0.5,
-        capsize=1,
-    )
+    # ax2.errorbar(
+    #     z_obs_filtered[idx],
+    #     m_obs_filtered[idx] - M - mu_theory_at_obs,
+    #     dm_obs_filtered[idx],
+    #     fmt='.',
+    #     color='darkred',
+    #     alpha=0.6,
+    #     markersize=3,
+    #     elinewidth=0.5,
+    #     capsize=1,
+    # )
 
     ax2.set_xlabel(r'$z$', fontsize=16)
     ax2.set_ylabel(r'$\mu - \mu_{\rm fid}$', fontsize=16)
@@ -396,7 +396,7 @@ def main():
     )
 
     # Save figure
-    output_filename = f"{args.outdir}/2panel_{args.sn_dataset}_{args.zmin:.2f}_{args.zmax:.2f}.png"
+    output_filename = f"{args.outdir}/2panel_{args.sn_dataset}_{args.zmin:.2f}_{args.zmax:.2f}.pdf"
     plt.savefig(output_filename, bbox_inches='tight')
     print(f"Plot saved: {output_filename}")
 
