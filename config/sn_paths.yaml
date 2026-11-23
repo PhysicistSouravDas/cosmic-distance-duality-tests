@@ -18,4 +18,6 @@ datasets:
     file: "Union3/lcparam_full.txt"
   DESY5:
     file: "DESY5/DES-SN5YR_HD.csv"
+  DES-Dovekie:
+    file: "DES-Dovekie/DES-Dovekie_HD.csv"
 
