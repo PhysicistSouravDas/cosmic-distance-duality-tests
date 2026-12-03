@@ -1,0 +1,81 @@
+theory: null
+likelihood:
+  likelihoods.union3_likelihood.Union3_Likelihood:
+    path: /Users/physicistsouravdas/Public/Dev/Grad_school_project2/eth/cobaya_packages/data/sn_data
+    dataset_file: Union3/full_long.dataset
+    dataset_params: null
+    aliases:
+    - Union3
+    use_abs_mag: false
+    speed: 50
+    type: SN
+    stop_at_error: false
+    version: null
+    python_path: .
+    input_params:
+    - a_sn
+    - b_sn
+    - z_min
+    - z_max
+    - zref_sn
+    output_params:
+    - estimated_scriptm
+params:
+  a_sn:
+    prior:
+      min: -1
+      max: 1
+  b_sn:
+    prior:
+      min: -1
+      max: 1
+  z_min:
+    value: 0.41
+  z_max:
+    value: 1.58
+  zref_sn:
+    value: 0.995
+  estimated_scriptm:
+    latex: \mathcal{M}
+    derived: true
+  chi2__SN:
+    latex: \chi^2_\mathrm{SN}
+    derived: true
+sampler:
+  mcmc:
+    burn_in: 0
+    max_tries: .inf
+    covmat: null
+    covmat_params: null
+    proposal_scale: 2.4
+    output_every: 60s
+    learn_every: 40d
+    temperature: 1
+    learn_proposal: true
+    learn_proposal_Rminus1_max: 2.0
+    learn_proposal_Rminus1_max_early: 30.0
+    learn_proposal_Rminus1_min: 0.0
+    max_samples: .inf
+    Rminus1_stop: 0.01
+    Rminus1_cl_stop: 0.2
+    Rminus1_cl_level: 0.95
+    Rminus1_single_split: 4
+    measure_speeds: true
+    oversample_power: 0.4
+    oversample_thin: true
+    drag: false
+    blocking:
+    - - 1
+      - - a_sn
+        - b_sn
+    callback_function: null
+    callback_every: null
+    seed: null
+    check_every: null
+    oversample: null
+    drag_limits: null
+    fallback_covmat_scale: 4
+    version: 3.5.1
+output: .
+stop_at_error: true
+version: 3.5.1

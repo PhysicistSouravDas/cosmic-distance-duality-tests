@@ -1,0 +1,40 @@
+likelihood:
+  likelihoods.pantheonplus_likelihood.PantheonPlus_Likelihood:
+    python_path: .
+    params:
+      a_sn: null
+      b_sn: null
+      c_sn: null
+      z_min: null
+      z_max: null
+      zref_sn: null
+      estimated_scriptm:
+        latex: \mathcal{M}
+        derived: true
+params:
+  a_sn:
+    prior:
+      min: -1
+      max: 1
+  b_sn:
+    prior:
+      min: -1
+      max: 1
+  c_sn:
+    prior:
+      min: -1
+      max: 1
+  z_min: 0.41
+  z_max: 1.58
+  zref_sn: 0.995
+  estimated_scriptm:
+    latex: \mathcal{M}
+    derived: true
+sampler:
+  polychord:
+    path: /Users/physicistsouravdas/Public/Dev/Grad_school_project2/eth/polychord_packages/code/PolyChordLite
+    nlive: 250
+    num_repeats: 30
+    feedback: 1
+output: .
+stop_at_error: true

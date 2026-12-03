@@ -1,0 +1,26 @@
+likelihood:
+  likelihoods.jla_likelihood.JLA_Likelihood:
+    python_path: .
+params:
+  a_sn:
+    prior:
+      min: -1
+      max: 1
+  b_sn:
+    prior:
+      min: -1
+      max: 1
+  c_sn:
+    prior:
+      min: -1
+      max: 1
+  z_min: 0.41
+  z_max: 1.03
+  zref_sn: 0.72
+  estimated_scriptm:
+    latex: \mathcal{M}
+    derived: true
+sampler:
+  mcmc:
+    max_tries: .inf
+output: .

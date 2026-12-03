@@ -1,0 +1,23 @@
+likelihood:
+  likelihoods.pantheon_likelihood.Pantheon_Likelihood:
+    python_path: .
+params:
+  a_sn:
+    prior:
+      min: -1
+      max: 1
+  b_sn:
+    prior:
+      min: -1
+      max: 1
+  z_min: 0.41
+  z_max: 1.58
+  zref_sn: 0.995
+  estimated_scriptm:
+    latex: \mathcal{M}
+    derived: true
+sampler:
+  mcmc:
+    max_tries: .inf
+output: .
+stop_at_error: true

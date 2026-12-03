@@ -29,13 +29,16 @@ viewplots/
 # macos metadata
 .DS_Store
 
-# chains
-jla*/
-pantheon*/
-union3*/
-desy5*/
-dovekie*/
+# Non-BGS chains are tracked on master; BGS chains live on feat/lowz-bgs
+*_019_*/
+jla_041_103_072/
 customchain*/
+*.locked
+
+# Exclude heavy PolyChord raw checkpoints and cluster files, keeping .stats (evidence)
+**/clusters/
+**/polychord_raw/*
+!**/polychord_raw/*.stats
 
 # local scratch files (not part of the paper pipeline)
 scratch/

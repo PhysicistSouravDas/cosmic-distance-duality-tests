@@ -1,0 +1,91 @@
+theory: null
+likelihood:
+  likelihoods.pantheonplus_likelihood.PantheonPlus_Likelihood:
+    path: /Users/physicistsouravdas/Public/Dev/Grad_school_project2/eth/cobaya_packages/data/sn_data
+    dataset_file: PantheonPlus/config.dataset
+    dataset_params: null
+    aliases:
+    - PantheonPlus
+    use_abs_mag: false
+    speed: 50
+    type: SN
+    stop_at_error: false
+    version: null
+    python_path: .
+    input_params:
+    - a_sn
+    - b_sn
+    - c_sn
+    - z_min
+    - z_max
+    - zref_sn
+    output_params:
+    - estimated_scriptm
+params:
+  a_sn:
+    prior:
+      min: -1
+      max: 1
+  b_sn:
+    prior:
+      min: -1
+      max: 1
+  c_sn:
+    prior:
+      min: -1
+      max: 1
+  z_min:
+    derived: false
+    value: 0.41
+  z_max:
+    derived: false
+    value: 1.58
+  zref_sn:
+    derived: false
+    value: 0.995
+  estimated_scriptm:
+    latex: \mathcal{M}
+    derived: true
+  chi2__SN:
+    latex: \chi^2_\mathrm{SN}
+    derived: true
+sampler:
+  polychord:
+    path: /Users/physicistsouravdas/Public/Dev/Grad_school_project2/eth/polychord_packages/code/PolyChordLite
+    nlive: 250
+    num_repeats: 30
+    nprior: 10nlive
+    nfail: nlive
+    do_clustering: true
+    precision_criterion: 0.001
+    max_ndead: .inf
+    compression_factor: 0.36787944117144233
+    callback_function: null
+    logzero: -1.0e+30
+    boost_posterior: 0
+    feedback: 1
+    synchronous: true
+    nlives: null
+    maximise: false
+    measure_speeds: true
+    oversample_power: 0.4
+    blocking:
+    - - 1
+      - - a_sn
+        - b_sn
+        - c_sn
+    confidence_for_unbounded: 0.9999995
+    seed: null
+    posteriors: true
+    equals: true
+    cluster_posteriors: true
+    write_resume: true
+    read_resume: true
+    write_stats: true
+    write_live: true
+    write_dead: true
+    write_prior: true
+    version: null
+output: .
+stop_at_error: true
+version: 3.5.1
