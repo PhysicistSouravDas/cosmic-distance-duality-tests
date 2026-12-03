@@ -37,3 +37,6 @@ desy5*/
 dovekie*/
 customchain*/
 
+# local scratch files (not part of the paper pipeline)
+scratch/
+
